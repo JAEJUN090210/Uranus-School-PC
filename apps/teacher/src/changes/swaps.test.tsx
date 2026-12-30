@@ -83,7 +83,8 @@ const swap = (status: Status, part: Partial<Swap> = {}): Swap => ({
   reason: "출장",
   note: null,
   createdAt: "2027-03-07T00:00:00Z",
-  expiresAt: "2027-03-08T10:00:00+09:00",
+  // 가짜 시계와 같은 시간대로 적는다.
+  expiresAt: "2027-03-08T10:00:00",
   ...part,
 });
 
@@ -261,7 +262,7 @@ test("관리자는 승인하고, 반영한 교체를 수업 전까지 되돌린�
 test("5분마다 새 요청을 확인하고, 수업이 시작한 교체는 되돌릴 수 없다", async () => {
   const user = await openList("SCHOOL_ADMIN");
   expect(screen.getByRole("button", { name: "수업 교체" })).toBeTruthy();
-  every = [swap("ADMIN_PENDING"), swap("APPLIED", { id: "w2", expiresAt: "2027-03-08T00:00:00Z" })];
+  every = [swap("ADMIN_PENDING"), swap("APPLIED", { id: "w2", expiresAt: "2027-03-08T09:00:00" })];
   await act(() => vi.advanceTimersByTimeAsync(5 * 60 * 1000));
   expect(await screen.findByRole("button", { name: "수업 교체 답할 요청 1건" })).toBeTruthy();
   const rest = within(screen.getByRole("region", { name: "학교의 다른 교체" }));
