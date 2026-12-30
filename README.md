@@ -64,6 +64,9 @@ $env:URANUS_API_URL = "https://서버 주소"; pnpm --filter teacher tauri build
 
 - 자동 편성은 서버에서 계속됩니다. 앱은 편성 중일 때만 2초마다 상태를 묻고, 끝나면 어느 메뉴에 있든 알려줍니다(`GenerationNotice`).
 - `grid.ts`는 수업을 학급, 교사, 교실의 시간표로 나누고 시간이 겹치는 수업을 묶습니다.
+- 수업을 옮기면 바로 저장합니다(`useMoving`). 어디로 옮길 수 있고 무엇과 맞바꾸는지는 서버가 정하고, 되돌리기는 옮기기 전의 자리를 다시 저장합니다.
+- 끄는 동안에는 놓일 자리와 맞바꿔 옮겨질 수업을 칸 위에 미리 보여줍니다(`WeekGrid`의 `Preview`).
+- 화면 안에서 수업을 끌 수 있도록 `tauri.conf.json`에서 창의 파일 끌어놓기(`dragDropEnabled`)를 껐습니다.
 - 고른 학기는 `TermProvider`가 모든 메뉴에 나눠 줍니다.
 
 ## 디자인

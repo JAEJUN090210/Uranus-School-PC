@@ -3,7 +3,7 @@ import { Notice } from "../components/Notice";
 import shared from "../masterData/RecordScreen.module.css";
 import { messageOf } from "../messages";
 import { isGenerating, shortDate, type Timetable, useTimetables } from "./data";
-import { GenerateForm } from "./GenerateForm";
+import { GenerateFields } from "./GenerateFields";
 import { GenerationProgress } from "./GenerationProgress";
 
 export function TimetableList(props: {
@@ -64,12 +64,10 @@ export function TimetableList(props: {
           </table>
         )}
       </section>
-      <GenerateForm
-        termId={props.termId}
-        timetables={timetables.data}
-        running={running !== undefined}
-        onFix={props.onFix}
-      />
+      <section className={shared.card} aria-label="자동 편성">
+        <h2 className="t6Bold">새로 편성하기</h2>
+        <GenerateFields termId={props.termId} onFix={props.onFix} />
+      </section>
     </div>
   );
 }

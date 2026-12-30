@@ -8,7 +8,7 @@ vi.mock("@tauri-apps/api/window", () => ({
 
 import { button, open, server, TERM } from "../masterData/testing";
 import type { Block, PlacedLesson, Timetable } from "./data";
-import { nextName } from "./GenerateForm";
+import { nextName } from "./GenerateFields";
 import { cellsOf, clustersOf, periodsByDay, targetsOf } from "./grid";
 import { progressText, timeLeft } from "./progress";
 
@@ -203,13 +203,11 @@ test("학급별, 교사별로 보고 문제를 누르면 그 시간표를 연다
 
   const own = await screen.findByRole("region", { name: "1-1 시간표" });
   expect(
-    within(own).getByRole("article", {
+    within(own).getByRole("button", {
       name: "월요일 1교시 수학, 김민수 · 1-1 교실, 겹쳐요",
     }),
   ).toBeTruthy();
-  expect(
-    within(own).getByRole("article", { name: "수요일 3교시 선택 A, 수학, 국어" }),
-  ).toBeTruthy();
+  expect(within(own).getByRole("button", { name: "수요일 3교시 선택 A, 수학, 국어" })).toBeTruthy();
   expect(within(own).getByText("아직 놓지 못한 수업")).toBeTruthy();
 
   await user.click(button("시간표"));
@@ -220,7 +218,7 @@ test("학급별, 교사별로 보고 문제를 누르면 그 시간표를 연다
 
   await user.click(button("김민수 선생님의 수업이 월요일 2교시에 겹쳐요: 1-1 수학, 2-1 수학"));
   const teacher = await screen.findByRole("region", { name: "김민수 시간표" });
-  expect(within(teacher).getAllByRole("article")).toHaveLength(3);
+  expect(within(teacher).getAllByRole("button", { name: /요일/ })).toHaveLength(3);
 });
 
 test("이름을 바꾸고 삭제한다", async () => {

@@ -12,6 +12,7 @@ const MESSAGES: Record<string, string> = {
   EXCEL_INVALID: "고칠 내용이 있어서 아무것도 저장하지 않았어요.",
   GENERATION_IN_PROGRESS: "이미 편성하고 있는 시간표가 있어요. 끝난 뒤에 다시 시도해 주세요.",
   NOT_SCHEDULABLE: "기초 자료에 고칠 곳이 있어서 편성할 수 없어요.",
+  NOT_PUBLISHABLE: "꼭 고칠 곳이 남아 있어서 공개할 수 없어요.",
   TIMETABLE_PUBLISHED: "공개한 시간표는 바꾸거나 삭제할 수 없어요.",
   IN_USE: "다른 곳에서 쓰고 있어서 삭제할 수 없어요.",
   REFERENCE_CONFLICT: "연결된 자료가 그사이 바뀌었어요. 화면을 새로 연 뒤 다시 시도해 주세요.",
