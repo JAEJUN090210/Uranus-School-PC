@@ -1,33 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
+import type { Week } from "@uranus/shared/week";
 import { useMemo } from "react";
 import { request } from "../api";
 import { useSession } from "../session";
 import { saved } from "./saved";
-
-/** 공개된 시간표의 하루. 날짜는 2027-03-08, 시각은 09:00:00 형식이다. */
-export interface Day {
-  date: string;
-  inTerm: boolean;
-  /** 이 날 적용되는 시간표를 공개한 때. 공개한 시간표가 없으면 null이다. */
-  publishedAt: string | null;
-  periods: { startsAt: string; endsAt: string }[];
-  lessons: Lesson[];
-}
-
-/** 이동수업이면 name에 묶음 이름이 있고 sections가 여러 개일 수 있다. */
-export interface Lesson {
-  id: string;
-  lessonId: string;
-  period: number;
-  length: number;
-  name: string | null;
-  classes: string[];
-  sections: { subject: string; shortName: string; room: string | null; teachers: string[] }[];
-}
-
-export interface Week {
-  days: Day[];
-}
 
 export interface Directory {
   /** 로그인한 사람의 교사 자료. 수업을 맡지 않은 관리자면 null이다. */

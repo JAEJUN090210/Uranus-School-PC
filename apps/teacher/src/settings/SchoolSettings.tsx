@@ -1,11 +1,11 @@
 import { ActionButton, SegmentedControl } from "@seed-design/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ConfirmDialog } from "@uranus/shared/components/ConfirmDialog";
+import { Notice } from "@uranus/shared/components/Notice";
+import { SelectField } from "@uranus/shared/components/SelectField";
+import { useToast } from "@uranus/shared/components/Toast";
 import { type FormEvent, useId, useState } from "react";
 import { request } from "../api";
-import { ConfirmDialog } from "../components/ConfirmDialog";
-import { Notice } from "../components/Notice";
-import { SelectField } from "../components/SelectField";
-import { useToast } from "../components/Toast";
 import { useUnsaved } from "../components/UnsavedGuard";
 import { type Settings, useSchool, useSettings } from "../masterData/data";
 import master from "../masterData/MasterData.module.css";

@@ -3,7 +3,7 @@ import {
   IconExclamationmarkCircleFill,
 } from "@karrotmarket/react-monochrome-icon";
 import { Callout, PrefixIcon } from "@seed-design/react";
-import { Notice } from "../components/Notice";
+import { Notice } from "@uranus/shared/components/Notice";
 import { messageOf } from "../messages";
 import styles from "./CheckScreen.module.css";
 import { useCheck, useClasses, useLessons, useRooms, useSubjects, useTeachers } from "./data";

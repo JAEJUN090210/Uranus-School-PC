@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@uranus/shared/components/Toast";
 import { useEffect, useState } from "react";
 import { request } from "../api";
-import { useToast } from "../components/Toast";
 import type { Slot } from "../masterData/data";
 import { messageOf } from "../messages";
 import type { Detail } from "./data";

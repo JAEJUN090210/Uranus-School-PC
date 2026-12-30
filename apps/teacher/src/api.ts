@@ -1,5 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 
+export type { ApiError } from "@uranus/shared/errors";
+
 export type Role = "SCHOOL_ADMIN" | "TEACHER";
 
 export interface Session {
@@ -13,11 +15,6 @@ export interface Me {
   role: Role;
   school: { id: string; name: string; code: string };
 }
-
-/** Rust 쪽 uranus-client의 Error와 같은 모양이다. */
-export type ApiError =
-  | { kind: "network" | "sessionExpired" | "unexpectedResponse" | "invalidAddress" | "file" }
-  | { kind: "api"; status: number; code: string; message: string; details: unknown };
 
 export const login = (schoolCode: string, loginId: string, password: string) =>
   invoke<Session>("login", { schoolCode, loginId, password });

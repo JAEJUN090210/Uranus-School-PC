@@ -1,9 +1,9 @@
 import { ActionButton } from "@seed-design/react";
+import { Entrance } from "@uranus/shared/components/Entrance";
+import { FormField } from "@uranus/shared/components/FormField";
+import { Notice } from "@uranus/shared/components/Notice";
 import { useState } from "react";
 import { changePassword, type Session } from "../api";
-import { Entrance } from "../components/Entrance";
-import { FormField } from "../components/FormField";
-import { Notice } from "../components/Notice";
 import { isSessionExpired, messageOf } from "../messages";
 
 interface Props {

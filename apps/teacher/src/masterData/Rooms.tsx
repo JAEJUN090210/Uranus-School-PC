@@ -1,4 +1,4 @@
-import { FormField } from "../components/FormField";
+import { FormField } from "@uranus/shared/components/FormField";
 import { type Room, remove, save, useRooms } from "./data";
 import { type FormProps, RecordScreen } from "./RecordScreen";
 

@@ -8,21 +8,23 @@ vi.mock("@tauri-apps/api/window", () => ({
 }));
 
 import { invoke } from "@tauri-apps/api/core";
-import type { Me } from "../api";
-import { Admin } from "../screens/Admin";
-import { Teacher } from "../screens/Teacher";
-import { SessionProvider } from "../session";
-import type { Day, Directory, Lesson } from "./data";
 import {
   currentMonday,
+  type Day,
   emptyReason,
+  type Lesson,
   moveWeek,
   periodNow,
   receivedAt,
   sheetOf,
   textOf,
   weekLabel,
-} from "./week";
+} from "@uranus/shared/week";
+import type { Me } from "../api";
+import { Admin } from "../screens/Admin";
+import { Teacher } from "../screens/Teacher";
+import { SessionProvider } from "../session";
+import type { Directory } from "./data";
 
 const ME: Me = {
   id: "1",

@@ -1,9 +1,9 @@
 import { ActionButton, Dialog, Portal, ResponsivePair } from "@seed-design/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { FormField } from "@uranus/shared/components/FormField";
+import { useToast } from "@uranus/shared/components/Toast";
 import { type FormEvent, useState } from "react";
 import { request } from "../api";
-import { FormField } from "../components/FormField";
-import { useToast } from "../components/Toast";
 import { messageOf } from "../messages";
 import type { Timetable } from "./data";
 

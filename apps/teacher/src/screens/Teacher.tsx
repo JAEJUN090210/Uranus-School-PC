@@ -1,6 +1,6 @@
+import { ToastProvider } from "@uranus/shared/components/Toast";
 import { useState } from "react";
 import { Shell } from "../components/Shell";
-import { ToastProvider } from "../components/Toast";
 import { UnsavedGuard } from "../components/UnsavedGuard";
 import { useMe } from "../session";
 import { MyTimetable } from "../viewing/MyTimetable";

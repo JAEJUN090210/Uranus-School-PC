@@ -1,7 +1,7 @@
 import { Checkbox, Chip, Field, SearchInput, Switch } from "@seed-design/react";
+import { FormField } from "@uranus/shared/components/FormField";
+import { Picker, SelectField } from "@uranus/shared/components/SelectField";
 import { useState } from "react";
-import { FormField } from "../components/FormField";
-import { Picker, SelectField } from "../components/SelectField";
 import {
   className,
   type FixedSlot,

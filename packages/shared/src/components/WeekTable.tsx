@@ -1,8 +1,15 @@
-import { DAYS } from "../masterData/slots";
-import styles from "../timetable/WeekGrid.module.css";
-import type { Week } from "./data";
+import { DAYS } from "../days";
+import styles from "../grid.module.css";
+import {
+  dateOf,
+  emptyReason,
+  longestPeriods,
+  periodNow,
+  textOf,
+  type View,
+  type Week,
+} from "../week";
 import own from "./WeekTable.module.css";
-import { dateOf, emptyReason, longestPeriods, periodNow, textOf, type View } from "./week";
 
 /** 월요일부터 금요일까지의 표. 오늘과 진행 중인 교시를 표시한다. */
 export function WeekTable({ week, view, now }: { week: Week; view: View; now: Date }) {

@@ -1,6 +1,6 @@
 import { ActionButton } from "@seed-design/react";
+import { FormField } from "@uranus/shared/components/FormField";
 import { useMemo } from "react";
-import { FormField } from "../components/FormField";
 import {
   type FixedSlot,
   hoursOf,

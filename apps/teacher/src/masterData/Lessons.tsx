@@ -1,6 +1,6 @@
+import { Picker } from "@uranus/shared/components/SelectField";
 import { useMemo, useState } from "react";
 import { request } from "../api";
-import { Picker } from "../components/SelectField";
 import { useGuard } from "../components/UnsavedGuard";
 import { messageOf } from "../messages";
 import {

@@ -1,7 +1,7 @@
+import { ToastProvider } from "@uranus/shared/components/Toast";
 import { useState } from "react";
 import { Accounts } from "../accounts/Accounts";
 import { Shell } from "../components/Shell";
-import { ToastProvider } from "../components/Toast";
 import { UnsavedGuard } from "../components/UnsavedGuard";
 import { type Kind, MasterData } from "../masterData/MasterData";
 import { TermProvider } from "../masterData/term";

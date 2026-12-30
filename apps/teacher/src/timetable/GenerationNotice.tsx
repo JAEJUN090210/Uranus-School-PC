@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@uranus/shared/components/Toast";
 import { useEffect, useRef } from "react";
-import { useToast } from "../components/Toast";
 import { useCurrentTerm } from "../masterData/term";
 import { isGenerating, useTimetables } from "./data";
 

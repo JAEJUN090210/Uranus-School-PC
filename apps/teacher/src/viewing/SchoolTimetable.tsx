@@ -1,15 +1,15 @@
 import { IconChevronLeftLine, IconChevronRightLine } from "@karrotmarket/react-monochrome-icon";
 import { ActionButton, Icon, SegmentedControl } from "@seed-design/react";
+import { Notice } from "@uranus/shared/components/Notice";
+import { Picker } from "@uranus/shared/components/SelectField";
+import type { View } from "@uranus/shared/week";
 import { useState } from "react";
-import { Notice } from "../components/Notice";
-import { Picker } from "../components/SelectField";
 import shared from "../masterData/RecordScreen.module.css";
 import { messageOf } from "../messages";
 import { useMe } from "../session";
 import tools from "../timetable/TimetableScreen.module.css";
 import { type Directory, useDirectory } from "./data";
 import { WeekView } from "./WeekView";
-import type { View } from "./week";
 
 const VIEWS: [View, string][] = [
   ["class", "학급"],
