@@ -7,6 +7,11 @@
 
 .back {
   width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   padding: 0;
   border: 0;
   color: var(--seed-color-fg-neutral-muted);
@@ -23,8 +28,15 @@
   outline-offset: 2px;
 }
 
+.name h1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .buttons {
   display: flex;
+  flex-shrink: 0;
   gap: var(--seed-dimension-x2);
 }
 
@@ -98,6 +110,7 @@
 
 .heading {
   display: flex;
+  min-width: 0;
   gap: var(--seed-dimension-x3);
   align-items: center;
 }

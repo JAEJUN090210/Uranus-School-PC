@@ -10,6 +10,8 @@ export interface Cell {
   lesson: PlacedLesson;
   title: string;
   detail: string;
+  /** detail을 나눠 적을 때 쓰는 이름. */
+  names: Record<"subjects" | "classes" | "teachers" | "rooms", string>;
 }
 
 /** 같은 시간에 겹치는 수업을 묶은 것. 겹치지 않으면 cells가 하나다. */
@@ -63,6 +65,7 @@ export function cellsOf(lessons: PlacedLesson[], view: View, id: string, names: 
       lesson,
       title: bundle || subjects,
       detail: detail.filter(Boolean).join(" · "),
+      names: { subjects, classes, teachers, rooms },
     }));
   });
 }
