@@ -8,6 +8,7 @@ import { type MenuItem, Shell } from "../components/Shell";
 import { UnsavedGuard } from "../components/UnsavedGuard";
 import { type Kind, MasterData } from "../masterData/MasterData";
 import { TermProvider } from "../masterData/term";
+import { NewsWatcher } from "../news/NewsWatcher";
 import { useUnreadNotices } from "../notices/data";
 import { Notices } from "../notices/Notices";
 import { SchoolSettings } from "../settings/SchoolSettings";
@@ -35,8 +36,11 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
   // 편성 메뉴를 다시 누르면 시간표를 닫고 목록부터 보여준다.
   const [visit, setVisit] = useState(0);
   const directory = useDirectory().data;
-  const open = (next: Menu, kind?: Kind) => {
+  /** 알림을 눌러서 열 때 보여줄 주. */
+  const [week, setWeek] = useState<string>();
+  const open = (next: Menu, kind?: Kind, date?: string) => {
     setStart(kind);
+    setWeek(date);
     setMenu(next);
     setVisit((count) => count + 1);
   };
@@ -59,9 +63,16 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
       <UnsavedGuard>
         <TermProvider>
           <GenerationNotice />
+          <NewsWatcher
+            teacherId={directory?.teacherId}
+            onOpen={({ date, swap }) => {
+              if (swap && !(date && directory?.teacherId)) return open("swap");
+              open(directory?.teacherId ? "mine" : "school", undefined, date);
+            }}
+          />
           <Shell menus={menus} current={menu} onOpen={open} reopen="timetable" onLogout={onLogout}>
-            {menu === "mine" && <MyTimetable />}
-            {menu === "school" && <SchoolTimetable />}
+            {menu === "mine" && <MyTimetable key={visit} start={week} />}
+            {menu === "school" && <SchoolTimetable key={visit} start={week} />}
             {menu === "substitution" && <Substitutions />}
             {menu === "swap" && <Swaps />}
             {menu === "notice" && <Notices />}

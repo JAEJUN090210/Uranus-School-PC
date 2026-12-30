@@ -50,7 +50,7 @@ const nameOf = (view: View, label: string) => {
 };
 
 /** 같은 학교의 학급, 교사, 교실 시간표. 마지막에 본 것을 다음에도 보여준다. */
-export function SchoolTimetable() {
+export function SchoolTimetable({ start }: { start?: string }) {
   const storageKey = `view-target:${useMe().id}`;
   const directory = useDirectory();
   const [target, setTarget] = useState<Target>(() => {
@@ -75,6 +75,7 @@ export function SchoolTimetable() {
   return (
     <WeekView
       heading="학교 시간표"
+      start={start}
       name={option && nameOf(view, option.label)}
       view={view}
       query={option && queryOf(view, option.value)}

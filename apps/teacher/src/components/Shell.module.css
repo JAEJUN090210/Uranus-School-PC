@@ -52,12 +52,15 @@
   text-align: center;
 }
 
+.settings {
+  margin-top: auto;
+}
+
 .account {
   display: flex;
   gap: var(--seed-dimension-x2);
   align-items: center;
   justify-content: space-between;
-  margin-top: auto;
   padding: 0 var(--seed-dimension-x3);
 }
 

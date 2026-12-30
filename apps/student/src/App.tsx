@@ -3,6 +3,7 @@ import { ToastProvider } from "@uranus/shared/components/Toast";
 import { useState } from "react";
 import type { School } from "./api";
 import type { Choices, Group } from "./choices";
+import { NewsWatcher } from "./NewsWatcher";
 import { notices, type Profile, profileStore, weeks } from "./profile";
 import { ChoiceStep } from "./screens/ChoiceStep";
 import { ClassStep } from "./screens/ClassStep";
@@ -14,8 +15,9 @@ type View =
   | { name: "school" }
   | { name: "class"; code: string; school: School }
   | { name: "choices"; profile: Profile; groups: Group[] }
-  | { name: "timetable" }
-  | { name: "notices" };
+  /** date가 있으면 그 주부터 보여준다. */
+  | { name: "timetable"; date?: string }
+  | { name: "notices"; id?: string };
 
 /** 처음에는 학교 코드, 반, 이동수업을 차례로 정하고, 그다음부터는 바로 시간표를 보여준다. */
 export function App() {
@@ -24,6 +26,9 @@ export function App() {
   const [queries] = useState(
     () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
   );
+
+  /** 알림을 눌러 이미 보던 화면을 열 때도 새로 연다. */
+  const [visit, setVisit] = useState(0);
 
   const save = (next: Profile) => {
     profileStore.save(next);
@@ -60,6 +65,15 @@ export function App() {
   return (
     <QueryClientProvider client={queries}>
       <ToastProvider>
+        {profile && (
+          <NewsWatcher
+            profile={profile}
+            onOpen={({ notice, date }) => {
+              setVisit((count) => count + 1);
+              setView(notice ? { name: "notices", id: notice } : { name: "timetable", date });
+            }}
+          />
+        )}
         {view.name === "school" && (
           <SchoolStep initial={profile?.code ?? ""} onFound={enterCode} onCancel={cancel} />
         )}
@@ -82,7 +96,9 @@ export function App() {
         )}
         {view.name === "timetable" && profile && (
           <TimetableScreen
+            key={visit}
             profile={profile}
+            start={view.date}
             onOpenNotices={() => setView({ name: "notices" })}
             onChangeSchool={() => setView({ name: "school" })}
             onChangeClass={(school) => setView({ name: "class", code: profile.code, school })}
@@ -90,7 +106,12 @@ export function App() {
           />
         )}
         {view.name === "notices" && profile && (
-          <NoticesScreen profile={profile} onBack={() => setView({ name: "timetable" })} />
+          <NoticesScreen
+            key={visit}
+            profile={profile}
+            start={view.id}
+            onBack={() => setView({ name: "timetable" })}
+          />
         )}
       </ToastProvider>
     </QueryClientProvider>

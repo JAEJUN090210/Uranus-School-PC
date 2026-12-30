@@ -5,8 +5,8 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager, State, Wry};
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder};
-use tauri_plugin_opener::OpenerExt;
-use uranus_client::{Client, CredentialStore, Error, Session, web_address};
+use uranus_client::{Client, CredentialStore, Error, Session};
+use uranus_desktop::commands;
 
 const IDENTIFIER: &str = "com.uranus.school.teacher";
 
@@ -52,14 +52,6 @@ async fn request(
 ) -> Result<Value, Error> {
     let method = method.parse().map_err(|_| Error::InvalidAddress)?;
     api.request(method, &path, body.as_ref()).await
-}
-
-/// 글에 있는 주소를 기본 브라우저로 연다.
-#[tauri::command]
-fn open_link(app: AppHandle, url: String) -> Result<(), Error> {
-    app.opener()
-        .open_url(web_address(&url)?, None::<&str>)
-        .map_err(|_| Error::InvalidAddress)
 }
 
 /// 받은 파일을 사용자가 고른 곳에 저장한다. 저장하지 않기로 하면 false이다.
@@ -186,20 +178,14 @@ fn api_url() -> String {
 }
 
 fn main() {
-    tauri::Builder::default()
-        // 앱을 두 개 켜면 하나뿐인 갱신 토큰을 서로 써 버려 로그인이 끊긴다.
-        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.unminimize();
-                let _ = window.set_focus();
-            }
-        }))
+    // 앱을 두 개 켜면 하나뿐인 갱신 토큰을 서로 써 버려 로그인이 끊기므로 하나만 켠다.
+    uranus_desktop::builder()
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_opener::init())
         .manage(LastFile::default())
         .manage(ReceivedFile::default())
         .setup(|app| {
             app.manage(Client::new(&api_url(), CredentialStore::new(IDENTIFIER)?)?);
+            uranus_desktop::setup(app)?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -212,7 +198,12 @@ fn main() {
             upload_file,
             exchange_file,
             save_received,
-            open_link
+            commands::open_link,
+            commands::set_resident,
+            commands::set_unsaved,
+            commands::quit,
+            commands::notify,
+            commands::autostart
         ])
         .run(tauri::generate_context!())
         .expect("앱을 시작하지 못했습니다");

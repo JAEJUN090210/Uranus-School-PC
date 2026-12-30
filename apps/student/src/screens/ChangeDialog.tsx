@@ -13,6 +13,7 @@ export function ChangeDialog(props: {
   groups: Group[];
   onClose: () => void;
   onChangeSchool: () => void;
+  onChangeNews: () => void;
   onChangeClass: (school: School) => void;
   onChoose: (groups: Group[]) => void;
 }) {
@@ -47,6 +48,7 @@ export function ChangeDialog(props: {
                 />
               )}
               <Row label="학교" value={profile.school} onClick={props.onChangeSchool} />
+              <Row label="알림과 자동 실행" value="알림 설정" onClick={props.onChangeNews} />
             </Dialog.Body>
             <Dialog.Footer>
               <ActionButton variant="neutralWeak" size="medium" onClick={onClose}>

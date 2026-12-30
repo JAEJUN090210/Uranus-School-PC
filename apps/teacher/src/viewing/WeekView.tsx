@@ -34,6 +34,8 @@ export function WeekView(props: {
   tools?: ReactNode;
   /** 고를 수 있는 시간표가 없을 때의 안내. */
   empty?: ReactNode;
+  /** 이 날이 속한 주부터 보여준다. 지난 주이거나 없으면 이번 주이다. */
+  start?: string;
   /** 표의 수업을 누를 수 있게 한다. */
   markOf?: ComponentProps<typeof WeekTable>["markOf"];
   /** 주 이름 옆에 적을 안내. */
@@ -44,7 +46,10 @@ export function WeekView(props: {
   const { heading, name, view, query, empty } = props;
   const { me, reconnect } = useSession();
   const now = useNow();
-  const [picked, setPicked] = useState<string>();
+  const [picked, setPicked] = useState(() => {
+    const start = props.start && currentMonday(new Date(`${props.start}T00:00`));
+    return start && start > currentMonday(new Date()) ? start : undefined;
+  });
   const thisWeek = currentMonday(now);
   // 고르지 않았으면 날짜가 바뀔 때 저절로 다음 주로 넘어간다.
   const monday = picked ?? thisWeek;

@@ -5,6 +5,8 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
 import { invoke } from "@tauri-apps/api/core";
+import { notify, onNotificationOpened } from "@uranus/shared/desktop";
+import type { News } from "@uranus/shared/news";
 import type { Notice } from "@uranus/shared/notices";
 import type { Lesson, Week } from "@uranus/shared/week";
 import { App } from "./App";
@@ -62,7 +64,7 @@ const weekOf = (lessons: Lesson[] = [plain, moving], monday = "2027-03-08"): Wee
 
 const REJECTED = { kind: "api", status: 404, code: "SCHOOL_CODE_NOT_FOUND", message: "" };
 /** 지금 맞는 학교 코드와 시간표. 테스트에서 바꾼다. */
-let server: { code: string; week: Week; online: boolean; notices: Notice[] };
+let server: { code: string; week: Week; online: boolean; notices: Notice[]; news: News[] };
 let narrow = false;
 
 const show = () => {
@@ -82,18 +84,20 @@ const setUp = async () => {
 beforeEach(() => {
   localStorage.clear();
   narrow = false;
-  server = { code: "CODE2345", week: weekOf(), online: true, notices: [] };
+  server = { code: "CODE2345", week: weekOf(), online: true, notices: [], news: [] };
   vi.stubGlobal("matchMedia", () => ({
     matches: narrow,
     addEventListener: () => {},
     removeEventListener: () => {},
   }));
+  vi.mocked(notify).mockClear();
   vi.mocked(invoke).mockReset();
   vi.mocked(invoke).mockImplementation(async (_command, args) => {
     const { code, path } = args as { code: string; path: string };
     if (!server.online) throw { kind: "network" };
     if (code !== server.code) throw REJECTED;
     if (path.startsWith("/notices")) return server.notices;
+    if (path.startsWith("/news")) return server.news;
     return path === "/school" ? SCHOOL : server.week;
   });
   vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -324,4 +328,34 @@ test("연결이 끊기면 받아 둔 공지를 보여주고, 창이 좁으면 �
   expect(screen.queryByRole("region", { name: "공지 목록" })).toBeNull();
   await user.click(await button("목록으로"));
   expect(screen.getByRole("region", { name: "공지 목록" })).toBeTruthy();
+});
+
+test("새 공지를 알리고, 알림을 누르면 그 공지를 연다", async () => {
+  const user = await setUp();
+  await user.click(await button("나중에 고르기"));
+  await screen.findByRole("article", { name: /국어/ });
+  server.notices = [notice("시험")];
+  server.news = [
+    {
+      id: "n1",
+      kind: "NOTICE_POSTED",
+      createdAt: "2027-03-08T00:05:00Z",
+      detail: {
+        lesson: null,
+        other: null,
+        substitute: null,
+        former: null,
+        effectiveFrom: null,
+        noticeId: "시험",
+        title: "시험 안내",
+      },
+    },
+  ];
+  await act(() => vi.advanceTimersByTimeAsync(60 * 1000));
+  await waitFor(() => expect(notify).toHaveBeenCalledOnce());
+  const sent = vi.mocked(notify).mock.lastCall?.[0];
+  expect(sent).toMatchObject({ title: "새 공지가 있어요", body: "시험 안내" });
+  expect(await button("공지, 읽지 않은 공지 1건"), "화면도 바로 새로 고친다").toBeTruthy();
+  act(() => vi.mocked(onNotificationOpened).mock.lastCall?.[0](sent?.target ?? ""));
+  expect(await screen.findByRole("article", { name: "시험 안내" })).toBeTruthy();
 });

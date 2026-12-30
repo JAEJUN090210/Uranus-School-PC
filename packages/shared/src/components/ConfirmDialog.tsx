@@ -6,6 +6,8 @@ interface Props {
   children: ReactNode;
   confirm: string;
   cancel: string;
+  /** 지우거나 되돌릴 수 없는 일이면 critical(기본), 아니면 neutral. */
+  tone?: "critical" | "neutral";
   pending?: boolean;
   /** 없으면 확인 버튼을 숨긴다. */
   onConfirm?: () => void;
@@ -38,7 +40,7 @@ export function ConfirmDialog(props: Props) {
                 </ActionButton>
                 {props.onConfirm && (
                   <ActionButton
-                    variant="criticalSolid"
+                    variant={props.tone === "neutral" ? "neutralSolid" : "criticalSolid"}
                     size="medium"
                     loading={props.pending}
                     onClick={props.onConfirm}

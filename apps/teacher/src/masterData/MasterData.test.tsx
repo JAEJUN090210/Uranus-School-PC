@@ -1,21 +1,9 @@
-import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-const window = vi.hoisted(() => ({
-  onClose: undefined as ((event: { preventDefault: () => void }) => void) | undefined,
-  destroy: vi.fn(),
-}));
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
-vi.mock("@tauri-apps/api/window", () => ({
-  getCurrentWindow: () => ({
-    onCloseRequested: async (handler: typeof window.onClose) => {
-      window.onClose = handler;
-      return () => {};
-    },
-    destroy: window.destroy,
-  }),
-}));
 
+import { onQuitRequested, quit, setUnsaved } from "@uranus/shared/desktop";
 import { pickTerm, type Term } from "./data";
 import { formatSlots } from "./slots";
 import { nextTerm } from "./Terms";
@@ -65,7 +53,7 @@ test("서버가 거절하면 입력한 내용을 남기고 이유를 알려준�
   expect((screen.getByLabelText("교실 이름") as HTMLInputElement).value).toBe("과학실");
 });
 
-test("저장하지 않고 다른 자료를 고르거나 창을 닫으려 하면 물어본다", async () => {
+test("저장하지 않고 다른 자료를 고르거나 앱을 끝내려 하면 물어본다", async () => {
   server({
     "/admin/terms": [TERM as never],
     "/admin/rooms": [
@@ -81,9 +69,9 @@ test("저장하지 않고 다른 자료를 고르거나 창을 닫으려 하면 
   await user.click(await screen.findByRole("button", { name: "계속 입력하기" }));
   expect((screen.getByLabelText("교실 이름") as HTMLInputElement).value).toBe("과학실2");
 
-  const preventDefault = vi.fn();
-  window.onClose?.({ preventDefault });
-  expect(preventDefault).toHaveBeenCalled();
+  expect(setUnsaved).toHaveBeenLastCalledWith(true);
+  const askToQuit = () => act(() => vi.mocked(onQuitRequested).mock.lastCall?.[0]());
+  askToQuit();
   await user.click(await screen.findByRole("button", { name: "계속 입력하기" }));
 
   await user.click(await row("교실", "음악실"));
@@ -91,10 +79,11 @@ test("저장하지 않고 다른 자료를 고르거나 창을 닫으려 하면 
   await waitFor(() =>
     expect((screen.getByLabelText("교실 이름") as HTMLInputElement).value).toBe("음악실"),
   );
-  // 바꾼 내용이 없으면 묻지 않고 닫는다.
-  const close = vi.fn();
-  window.onClose?.({ preventDefault: close });
-  expect(close).not.toHaveBeenCalled();
+  // 바꾼 내용이 없으면 묻지 않고 끝낸다.
+  expect(setUnsaved).toHaveBeenLastCalledWith(false);
+  expect(quit).not.toHaveBeenCalled();
+  askToQuit();
+  expect(quit).toHaveBeenCalledOnce();
 });
 
 test("쓰고 있는 자료는 삭제하지 않고 어디에서 쓰는지 보여준다", async () => {

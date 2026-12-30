@@ -3,9 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
-vi.mock("@tauri-apps/api/window", () => ({
-  getCurrentWindow: () => ({ onCloseRequested: async () => () => {}, destroy: vi.fn() }),
-}));
 
 import { invoke } from "@tauri-apps/api/core";
 import { type Notice, splitLinks, targetLabel } from "@uranus/shared/notices";

@@ -1,5 +1,6 @@
 import { ActionButton } from "@seed-design/react";
 import { Disconnected } from "@uranus/shared/components/Disconnected";
+import { NewsSettingsDialog } from "@uranus/shared/components/NewsSettings";
 import { Notice } from "@uranus/shared/components/Notice";
 import { Paper, printPaper } from "@uranus/shared/components/Paper";
 import { Sheet, WeekSheetTable } from "@uranus/shared/components/Sheet";
@@ -28,6 +29,8 @@ import styles from "./TimetableScreen.module.css";
 /** 고른 반의 이번 주 시간표. 창이 좁으면 하루씩 보여준다. */
 export function TimetableScreen(props: {
   profile: Profile;
+  /** 이 날이 속한 주부터 보여준다. 지난 주이거나 없으면 이번 주이다. */
+  start?: string;
   onOpenNotices: () => void;
   onChangeSchool: () => void;
   onChangeClass: (school: School) => void;
@@ -36,8 +39,12 @@ export function TimetableScreen(props: {
   const { profile, onChoose } = props;
   const now = useNow();
   const narrow = useNarrow();
-  const [picked, setPicked] = useState<string>();
+  const [picked, setPicked] = useState(() => {
+    const start = props.start && currentMonday(new Date(`${props.start}T00:00`));
+    return start && start > currentMonday(new Date()) ? start : undefined;
+  });
   const [changing, setChanging] = useState(false);
+  const [setting, setSetting] = useState(false);
   const thisWeek = currentMonday(now);
   // 고르지 않았으면 날짜가 바뀔 때 저절로 다음 주로 넘어간다.
   const monday = picked ?? thisWeek;
@@ -173,9 +180,22 @@ export function TimetableScreen(props: {
           profile={profile}
           groups={groups}
           onClose={() => setChanging(false)}
+          onChangeNews={() => {
+            setChanging(false);
+            setSetting(true);
+          }}
           onChangeSchool={props.onChangeSchool}
           onChangeClass={props.onChangeClass}
           onChoose={onChoose}
+        />
+      )}
+      {setting && (
+        <NewsSettingsDialog
+          kinds={[
+            ["timetable", "시간표 변경 알림 받기"],
+            ["notice", "공지 알림 받기"],
+          ]}
+          onClose={() => setSetting(false)}
         />
       )}
       {mine && !reason && (

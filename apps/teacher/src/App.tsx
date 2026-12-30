@@ -1,4 +1,5 @@
 import { ActionButton, ProgressCircle } from "@seed-design/react";
+import { notify } from "@uranus/shared/desktop";
 import { useCallback, useEffect, useState } from "react";
 import { type ApiError, getMe, logout, type Me, restore, type Session } from "./api";
 import { isSessionExpired, messageOf } from "./messages";
@@ -36,6 +37,12 @@ export function App() {
     const message = messageOf(reason);
     if (isSessionExpired(reason)) {
       saved.clear();
+      // 트레이에만 있으면 알림이 멈춘 것을 알 수 없다.
+      notify({
+        title: "로그아웃됐어요",
+        body: "알림을 계속 받으려면 다시 로그인해 주세요.",
+        onlyHidden: true,
+      });
       return setView({ name: "login", notice: message });
     }
     const me = (reason as ApiError).kind === "network" ? saved.loadMe() : undefined;

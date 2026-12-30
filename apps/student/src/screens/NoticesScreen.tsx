@@ -13,12 +13,18 @@ import styles from "./NoticesScreen.module.css";
 import screen from "./TimetableScreen.module.css";
 
 /** 우리 반이 볼 공지. 창이 좁으면 목록과 내용을 번갈아 보여준다. */
-export function NoticesScreen({ profile, onBack }: { profile: Profile; onBack: () => void }) {
+export function NoticesScreen(props: {
+  profile: Profile;
+  /** 처음부터 열어 둘 공지. */
+  start?: string;
+  onBack: () => void;
+}) {
+  const { profile, onBack } = props;
   const now = useNow();
   const narrow = useNarrow();
   const notices = useNotices(profile);
   const { isRead, markRead } = useReadMarks(notices.data);
-  const [picked, setPicked] = useState<string>();
+  const [picked, setPicked] = useState(props.start);
   const selected = notices.data?.find((notice) => notice.id === picked);
   useEffect(() => {
     if (selected) markRead(selected);
