@@ -3949,6 +3949,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "uranus-school-student"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-single-instance",
+ "uranus-client",
+]
+
+[[package]]
 name = "uranus-school-teacher"
 version = "0.1.0"
 dependencies = [

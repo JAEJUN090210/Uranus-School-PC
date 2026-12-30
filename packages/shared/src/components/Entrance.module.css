@@ -4,6 +4,17 @@
   min-height: 100vh;
 }
 
+/* 창이 좁으면 그림을 빼고 입력 칸만 보여준다. */
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .layout > .picture {
+    display: none;
+  }
+}
+
 .picture {
   display: grid;
   place-items: center;

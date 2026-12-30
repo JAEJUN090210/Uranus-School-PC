@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useSavedQuery } from "@uranus/shared/useSavedQuery";
 import type { Week } from "@uranus/shared/week";
 import { useMemo } from "react";
 import { request } from "../api";
@@ -13,26 +13,20 @@ export interface Directory {
   rooms: { id: string; name: string }[];
 }
 
-const CHECK_EVERY = 5 * 60 * 1000;
-
-/** 저장해 둔 내용을 먼저 보여주고, 창으로 돌아올 때와 5분마다 바뀌었는지 확인한다. */
 function useSaved<T>(path: string | undefined) {
   const { me, reconnect } = useSession();
-  const last = useMemo(() => (path ? saved.load<T>(me.id, path) : undefined), [me.id, path]);
-  return useQuery({
-    queryKey: [path],
-    queryFn: async () => {
-      const data = await request<T>("GET", path as string);
-      saved.save(me.id, path as string, data);
-      return data;
-    },
-    enabled: path !== undefined && reconnect === undefined,
-    initialData: last?.data,
-    initialDataUpdatedAt: last?.at,
-    refetchInterval: CHECK_EVERY,
-    refetchOnWindowFocus: "always",
-    // 끊긴 것을 브라우저가 짐작하게 두지 않고 직접 보내 본다.
-    networkMode: "always",
+  const store = useMemo(
+    () => ({
+      load: <D>(name: string) => saved.load<D>(me.id, name),
+      save: (name: string, data: unknown) => saved.save(me.id, name, data),
+    }),
+    [me.id],
+  );
+  return useSavedQuery<T>({
+    name: path,
+    store,
+    fetch: () => request<T>("GET", path as string),
+    enabled: reconnect === undefined,
   });
 }
 

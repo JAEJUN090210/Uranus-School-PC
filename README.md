@@ -1,12 +1,13 @@
 # Uranus School PC
 
-학교 시간표 서비스 Uranus School의 Windows 앱입니다. 교사용 앱이 있으며, 학생용 앱을 같은 저장소에 추가할 예정입니다.
+학교 시간표 서비스 Uranus School의 Windows 앱입니다. 교사용 앱과 학생용 앱이 있습니다.
 
 ## 구성
 
 | 위치 | 내용 |
 |---|---|
 | `apps/teacher` | 교사용 앱. 화면은 React와 TypeScript, 창은 Tauri 2 |
+| `apps/student` | 학생용 앱. 로그인 없이 학교 코드로 시간표를 본다 |
 | `crates/uranus-client` | 서버 통신과 로그인 유지 (Rust) |
 | `packages/shared` | 두 앱이 함께 쓰는 부품, 주간 시간표, 인쇄, 빌드 설정 |
 | `packages/design` | Turquoise 디자인 시스템의 스타일, 글꼴, 라이선스 |
@@ -28,6 +29,12 @@ pnpm install
 pnpm dev
 ```
 
+학생용 앱은 따로 실행합니다.
+
+```powershell
+pnpm dev:student
+```
+
 ## 검사
 
 ```powershell
@@ -45,6 +52,8 @@ cargo test --workspace
 $env:URANUS_API_URL = "https://서버 주소"; pnpm --filter teacher tauri build
 ```
 
+학생용은 `teacher` 대신 `student`를 씁니다.
+
 설치 파일은 `target/release/bundle/nsis`에 만들어집니다.
 
 ## 로그인 정보
@@ -52,6 +61,13 @@ $env:URANUS_API_URL = "https://서버 주소"; pnpm --filter teacher tauri build
 - 갱신 토큰은 Windows 자격 증명 관리자에 저장하고, 액세스 토큰은 메모리에만 둡니다. 둘 다 화면(WebView)에는 넘기지 않습니다.
 - 갱신 토큰은 한 번만 쓸 수 있습니다. 그래서 갱신은 한 번에 하나만 실행하고, 앱도 하나만 켤 수 있습니다.
 - 화면에서는 `src/api.ts`의 함수로만 서버를 호출합니다.
+
+## 학생용 앱
+
+- 로그인하지 않으며, 서버에는 학교 코드와 학년, 반, 보려는 주만 보냅니다. 화면은 `request` 명령 하나로 `/api/v1/student` 아래만 조회할 수 있습니다.
+- 학교 코드, 학년과 반, 고른 이동수업 과목, 마지막으로 받은 시간표를 이 컴퓨터의 `localStorage`에만 저장합니다. 이름과 학번은 받지 않습니다.
+- 고른 과목은 수업과 과목의 식별자로 기억합니다(`choices.ts`). 같은 과목의 분반이 둘이면 몇 번째인지도 함께 기억합니다. 새 시간표에서 고른 과목이 없어지면 그 묶음만 다시 고르게 합니다.
+- 학교가 코드를 바꾸면 받아 둔 시간표를 계속 보여주면서 새 코드를 묻습니다. 새 코드를 넣기 전에는 서버에 저절로 다시 묻지 않습니다.
 
 ## 기초 자료 화면
 

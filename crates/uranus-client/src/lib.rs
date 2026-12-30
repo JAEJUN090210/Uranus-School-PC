@@ -5,11 +5,13 @@
 
 mod error;
 mod store;
+mod student;
 
 pub use error::Error;
 #[cfg(windows)]
 pub use store::CredentialStore;
 pub use store::TokenStore;
+pub use student::StudentClient;
 
 use reqwest::multipart::{Form, Part};
 use reqwest::{Method, RequestBuilder, StatusCode, Url};
@@ -54,16 +56,7 @@ pub struct Client<S> {
 impl<S: TokenStore> Client<S> {
     /// `base_url`은 `https://`여야 한다. 개발할 때 쓰는 이 컴퓨터의 주소만 `http://`를 허용한다.
     pub fn new(base_url: &str, store: S) -> Result<Self, Error> {
-        let base = Url::parse(base_url).map_err(|_| Error::InvalidAddress)?;
-        let local = matches!(base.host_str(), Some("localhost" | "127.0.0.1"));
-        if base.scheme() != "https" && !(base.scheme() == "http" && local) {
-            return Err(Error::InvalidAddress);
-        }
-        let http = reqwest::Client::builder()
-            .user_agent(concat!("UranusSchool/", env!("CARGO_PKG_VERSION")))
-            .connect_timeout(Duration::from_secs(10))
-            .timeout(Duration::from_secs(60))
-            .build()?;
+        let (http, base) = connect(base_url)?;
         Ok(Self {
             http,
             base,
@@ -264,12 +257,27 @@ impl<S: TokenStore> Client<S> {
     }
 }
 
-async fn fetch(request: RequestBuilder) -> Result<Vec<u8>, Error> {
+/// 서버에 연결할 준비를 한다. 주소는 `https://`여야 하고, 개발할 때 쓰는 이 컴퓨터만 `http://`를 허용한다.
+pub(crate) fn connect(base_url: &str) -> Result<(reqwest::Client, Url), Error> {
+    let base = Url::parse(base_url).map_err(|_| Error::InvalidAddress)?;
+    let local = matches!(base.host_str(), Some("localhost" | "127.0.0.1"));
+    if base.scheme() != "https" && !(base.scheme() == "http" && local) {
+        return Err(Error::InvalidAddress);
+    }
+    let http = reqwest::Client::builder()
+        .user_agent(concat!("UranusSchool/", env!("CARGO_PKG_VERSION")))
+        .connect_timeout(Duration::from_secs(10))
+        .timeout(Duration::from_secs(60))
+        .build()?;
+    Ok((http, base))
+}
+
+pub(crate) async fn fetch(request: RequestBuilder) -> Result<Vec<u8>, Error> {
     let response = checked(request.send().await?).await?;
     Ok(response.bytes().await?.to_vec())
 }
 
-fn parse(bytes: &[u8]) -> Result<Value, Error> {
+pub(crate) fn parse(bytes: &[u8]) -> Result<Value, Error> {
     if bytes.is_empty() {
         return Ok(Value::Null);
     }

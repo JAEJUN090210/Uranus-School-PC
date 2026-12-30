@@ -49,7 +49,9 @@ const lesson = (part: Partial<Lesson> = {}): Lesson => ({
   length: 1,
   name: null,
   classes: ["1-1"],
-  sections: [{ subject: "국어", shortName: "국", room: "1-1 교실", teachers: ["이서연"] }],
+  sections: [
+    { subjectId: "k", subject: "국어", shortName: "국", room: "1-1 교실", teachers: ["이서연"] },
+  ],
   ...part,
 });
 const PERIODS = [
@@ -246,8 +248,14 @@ test("보는 대상에 맞는 내용을 적는다", () => {
     name: "선택 A",
     classes: ["2-1", "2-2"],
     sections: [
-      { subject: "물리학", shortName: "물리", room: "과학실", teachers: ["한소희"] },
-      { subject: "경제", shortName: "경제", room: null, teachers: ["정다은"] },
+      {
+        subjectId: "p",
+        subject: "물리학",
+        shortName: "물리",
+        room: "과학실",
+        teachers: ["한소희"],
+      },
+      { subjectId: "e", subject: "경제", shortName: "경제", room: null, teachers: ["정다은"] },
     ],
   });
   expect(textOf(moving, "class")).toEqual({ title: "선택 A", lines: ["물리학, 경제"] });

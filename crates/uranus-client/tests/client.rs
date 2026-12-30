@@ -2,7 +2,7 @@ use reqwest::Method;
 use serde_json::{Value, json};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
-use uranus_client::{Client, Error, TokenStore};
+use uranus_client::{Client, Error, StudentClient, TokenStore};
 use wiremock::matchers::{body_partial_json, body_string_contains, header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -267,4 +267,26 @@ fn stores_the_token_in_windows_credential_manager() {
     assert_eq!(reopened.load().as_deref(), Some("비밀"));
     reopened.clear();
     assert_eq!(store.load(), None);
+}
+
+#[tokio::test]
+async fn students_send_the_school_code_with_every_request() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/api/v1/student/school"))
+        .and(header("x-school-code", "K7M2QX4P"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "name": "학교" })))
+        .mount(&server)
+        .await;
+    let client = StudentClient::new(&server.uri()).unwrap();
+
+    let school = client.get("K7M2QX4P", "/school").await.unwrap();
+
+    assert_eq!(school["name"], "학교");
+    for path in ["/../admin/school", "x", "@evil.example/", "/../../auth/me"] {
+        let result = client.get("K7M2QX4P", path).await;
+        assert!(matches!(result, Err(Error::InvalidAddress)), "{path}");
+    }
+    let broken = client.get("한글\n코드", "/school").await;
+    assert!(matches!(broken, Err(Error::InvalidAddress)));
 }
