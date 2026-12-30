@@ -67,6 +67,7 @@ $env:URANUS_API_URL = "https://서버 주소"; pnpm --filter teacher tauri build
 - 수업을 옮기면 바로 저장합니다(`useMoving`). 어디로 옮길 수 있고 무엇과 맞바꾸는지는 서버가 정하고, 되돌리기는 옮기기 전의 자리를 다시 저장합니다.
 - 끄는 동안에는 놓일 자리와 맞바꿔 옮겨질 수업을 칸 위에 미리 보여줍니다(`WeekGrid`의 `Preview`).
 - 화면 안에서 수업을 끌 수 있도록 `tauri.conf.json`에서 창의 파일 끌어놓기(`dragDropEnabled`)를 껐습니다.
+- 인쇄는 `print/SheetView`가 그린 종이(mm 단위)를 미리 보기와 인쇄에 함께 씁니다. 인쇄할 때는 화면을 숨기고 종이만 남깁니다.
 - 고른 학기는 `TermProvider`가 모든 메뉴에 나눠 줍니다.
 
 ## 디자인

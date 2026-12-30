@@ -29,6 +29,7 @@ import { cellsOf, periodsByDay, targetsOf, type View } from "./grid";
 import { MovePanel } from "./MovePanel";
 import { targetOf } from "./moving";
 import { PublishDialog, today } from "./PublishDialog";
+import { PrintScreen } from "./print/PrintScreen";
 import { RegenerateDialog } from "./RegenerateDialog";
 import { RenameDialog } from "./RenameDialog";
 import { StatusBadge } from "./TimetableList";
@@ -41,6 +42,12 @@ const VIEWS: [View, string][] = [
   ["teacher", "교사"],
   ["room", "교실"],
 ];
+
+/** 보고 있는 시간표. picked가 없으면 첫 번째를 보여준다. */
+export interface Shown {
+  view: View;
+  picked: string | undefined;
+}
 
 type DialogName = "rename" | "delete" | "publish" | "unpublish" | "regenerate";
 
@@ -63,6 +70,8 @@ export function TimetableScreen(props: {
   const names = useNames(term.id);
   const moving = useMoving(id, detail.data);
   const [dialog, setDialog] = useState<DialogName>();
+  const [shown, setShown] = useState<Shown>({ view: "class", picked: undefined });
+  const [printing, setPrinting] = useState(false);
   const close = () => setDialog(undefined);
   const toast = useToast();
   const queries = useQueryClient();
@@ -110,6 +119,18 @@ export function TimetableScreen(props: {
   const published = timetable?.effectiveFrom ?? undefined;
   const blocked = (detail.data?.violations.length ?? 1) > 0;
 
+  if (printing && detail.data && names) {
+    return (
+      <PrintScreen
+        detail={detail.data}
+        term={term}
+        names={names}
+        shown={shown}
+        onBack={() => setPrinting(false)}
+      />
+    );
+  }
+
   return (
     <>
       <header className={master.header}>
@@ -119,7 +140,9 @@ export function TimetableScreen(props: {
               {termName(term)} · 시간표 목록
             </button>
             <div className={styles.heading}>
-              <h1 className="screenTitle">{timetable?.name}</h1>
+              <h1 className="screenTitle" title={timetable?.name}>
+                {timetable?.name}
+              </h1>
               {timetable && published && <StatusBadge timetable={timetable} />}
             </div>
           </div>
@@ -155,6 +178,11 @@ export function TimetableScreen(props: {
                   onClick={() => exporting.mutate()}
                 >
                   엑셀로 받기
+                </ActionButton>
+              )}
+              {done && (
+                <ActionButton variant="neutralWeak" size="medium" onClick={() => setPrinting(true)}>
+                  인쇄
                 </ActionButton>
               )}
               {done && !published && (
@@ -219,6 +247,8 @@ export function TimetableScreen(props: {
             termId={term.id}
             names={names}
             moving={published ? undefined : moving}
+            shown={shown}
+            onShow={setShown}
           />
         )}
       </div>
@@ -279,6 +309,8 @@ function Result(props: {
   termId: string;
   names: Omit<Names, "lessons">;
   moving: Moving | undefined;
+  shown: Shown;
+  onShow: (shown: Shown) => void;
 }) {
   const { moving } = props;
   const { lessons, violations, warnings } = props.detail;
@@ -289,8 +321,8 @@ function Result(props: {
     lessons: lessons.map((lesson) => ({ ...lesson, id: lesson.sourceLessonId })),
   };
   const schedule = useSchedule(props.termId).data;
-  const [view, setView] = useState<View>("class");
-  const [picked, setPicked] = useState<string>();
+  const { view, picked } = props.shown;
+  const setPicked = (id: string | undefined) => props.onShow({ view, picked: id });
   const targets = targetsOf(lessons, view, names);
   const index = Math.max(
     0,
@@ -307,8 +339,7 @@ function Result(props: {
         ? ["room", issue.roomId]
         : ["class", issue.classId ?? lesson?.classIds[0]];
     if (!next[1]) return;
-    setView(next[0]);
-    setPicked(next[1]);
+    props.onShow({ view: next[0], picked: next[1] });
   };
   const step = (offset: number) => setPicked(targets[index + offset]?.value);
 
@@ -320,10 +351,7 @@ function Result(props: {
             <SegmentedControl.Root
               aria-label="보기 방식"
               value={view}
-              onValueChange={(next) => {
-                setView(next as View);
-                setPicked(undefined);
-              }}
+              onValueChange={(next) => props.onShow({ view: next as View, picked: undefined })}
             >
               <SegmentedControl.Indicator />
               {VIEWS.map(([value, label]) => (
