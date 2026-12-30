@@ -1,0 +1,14 @@
+.dialog {
+  width: 440px;
+  max-width: calc(100vw - 64px);
+}
+
+.body {
+  max-height: 70vh;
+  padding-bottom: var(--seed-dimension-x5);
+  overflow-y: auto;
+}
+
+.text {
+  margin-top: var(--seed-dimension-x3);
+}

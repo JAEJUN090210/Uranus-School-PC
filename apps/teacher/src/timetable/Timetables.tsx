@@ -13,7 +13,14 @@ export function Timetables({ onFix }: { onFix: () => void }) {
 
   if (term && opened) {
     return (
-      <TimetableScreen key={opened} id={opened} term={term} onBack={() => setOpened(undefined)} />
+      <TimetableScreen
+        key={opened}
+        id={opened}
+        term={term}
+        onBack={() => setOpened(undefined)}
+        onOpen={setOpened}
+        onFix={onFix}
+      />
     );
   }
   return (

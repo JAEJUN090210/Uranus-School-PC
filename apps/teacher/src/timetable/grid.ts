@@ -7,6 +7,7 @@ export type View = "class" | "teacher" | "room";
 
 export interface Cell {
   block: Block;
+  lesson: PlacedLesson;
   title: string;
   detail: string;
 }
@@ -59,6 +60,7 @@ export function cellsOf(lessons: PlacedLesson[], view: View, id: string, names: 
     }[view];
     return lesson.blocks.map((block) => ({
       block,
+      lesson,
       title: bundle || subjects,
       detail: detail.filter(Boolean).join(" · "),
     }));

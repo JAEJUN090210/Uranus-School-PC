@@ -95,3 +95,21 @@
 .issues[data-tone="critical"] button {
   color: var(--seed-color-fg-critical-contrast);
 }
+
+.heading {
+  display: flex;
+  gap: var(--seed-dimension-x3);
+  align-items: center;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x4);
+  min-height: 0;
+  max-height: 100%;
+}
+
+.side > :first-child:not(:last-child) {
+  flex-shrink: 0;
+}
