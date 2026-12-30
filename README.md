@@ -60,6 +60,12 @@ $env:URANUS_API_URL = "https://서버 주소"; pnpm --filter teacher tauri build
 - 서버가 찾은 문제는 id만 담고 있습니다. `issues.ts`에서 이름을 넣은 문장으로 바꿉니다.
 - 엑셀 파일은 Rust에서 고르고 읽고 저장합니다. 화면은 파일 경로를 알 수도 정할 수도 없습니다.
 
+## 시간표 화면
+
+- 자동 편성은 서버에서 계속됩니다. 앱은 편성 중일 때만 2초마다 상태를 묻고, 끝나면 어느 메뉴에 있든 알려줍니다(`GenerationNotice`).
+- `grid.ts`는 수업을 학급, 교사, 교실의 시간표로 나누고 시간이 겹치는 수업을 묶습니다.
+- 고른 학기는 `TermProvider`가 모든 메뉴에 나눠 줍니다.
+
 ## 디자인
 
 - 부품은 `@seed-design/react`를 쓰고, 모양은 `packages/design`의 Turquoise 스타일을 씁니다.

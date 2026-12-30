@@ -18,6 +18,7 @@ interface PickerProps {
 export function Picker({ value, options, onValueChange, size, ...label }: PickerProps) {
   return (
     <Select.Root
+      size={size ?? "large"}
       value={[value]}
       onValueChange={([next]) => next !== undefined && onValueChange(next)}
     >
