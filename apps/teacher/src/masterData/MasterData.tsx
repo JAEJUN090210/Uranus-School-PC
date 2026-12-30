@@ -1,14 +1,11 @@
 import { ChipTabs } from "@seed-design/react";
 import { useState } from "react";
 import { Notice } from "../components/Notice";
-import { Picker } from "../components/SelectField";
 import { useGuard } from "../components/UnsavedGuard";
-import { useMe } from "../session";
 import { CheckScreen } from "./CheckScreen";
 import { Classes } from "./Classes";
 import {
   isMoving,
-  pickTerm,
   termName,
   useCheck,
   useClasses,
@@ -16,7 +13,6 @@ import {
   useRooms,
   useSubjects,
   useTeachers,
-  useTerms,
 } from "./data";
 import { ExcelButtons } from "./ExcelButtons";
 import { Lessons } from "./Lessons";
@@ -26,9 +22,11 @@ import { Rooms } from "./Rooms";
 import { ScheduleScreen } from "./ScheduleScreen";
 import { Subjects } from "./Subjects";
 import { Teachers } from "./Teachers";
+import { TermPicker } from "./TermPicker";
 import { Terms } from "./Terms";
+import { useCurrentTerm } from "./term";
 
-type Kind =
+export type Kind =
   | "terms"
   | "schedule"
   | "subjects"
@@ -39,18 +37,12 @@ type Kind =
   | "moving"
   | "check";
 
-/** 오늘 날짜를 학기 날짜와 비교할 수 있는 2027-03-02 형식으로 적는다. */
-const today = () => new Date().toLocaleDateString("sv-SE");
-
-export function MasterData() {
-  const me = useMe();
-  const storageKey = `term:${me.school.id}`;
-  const [lastTerm, setLastTerm] = useState(() => localStorage.getItem(storageKey));
-  const [picked, setPicked] = useState<Kind>();
+/** start는 다른 메뉴에서 바로 열 자료이다. */
+export function MasterData({ start }: { start?: Kind }) {
+  const [picked, setPicked] = useState(start);
   const [first, setFirst] = useState<Kind>();
   const { leave } = useGuard();
-  const terms = useTerms();
-  const term = pickTerm(terms.data ?? [], lastTerm, today());
+  const { terms, term } = useCurrentTerm();
   const lessons = useLessons(term?.id).data;
   const check = useCheck(term?.id).data;
   const counts: Partial<Record<Kind, number>> = {
@@ -67,12 +59,6 @@ export function MasterData() {
   // 학기가 없으면 학기부터 만들게 한다. 첫 학기를 추가한 뒤에도 그 화면에 머물도록 처음 한 번만 정한다.
   if (!first && terms.data) setFirst(terms.data.length === 0 ? "terms" : "subjects");
   const kind = picked ?? first ?? "subjects";
-
-  const changeTerm = (id: string) =>
-    leave(() => {
-      localStorage.setItem(storageKey, id);
-      setLastTerm(id);
-    });
 
   // 자료를 넣는 순서대로 놓는다. 학기에 딸린 자료는 학기가 있어야 보인다.
   const tabs: [Kind, string][] = [
@@ -96,16 +82,10 @@ export function MasterData() {
       <header className={styles.header}>
         <div className={styles.title}>
           <h1 className="screenTitle">기초 자료</h1>
-          {term && terms.data && (
+          {term && (
             <div className={styles.term}>
               <ExcelButtons key={term.id} termId={term.id} termName={termName(term)} />
-              <Picker
-                size="medium"
-                aria-label="학기 바꾸기"
-                value={term.id}
-                options={terms.data.map((item) => ({ value: item.id, label: termName(item) }))}
-                onValueChange={changeTerm}
-              />
+              <TermPicker />
             </div>
           )}
         </div>

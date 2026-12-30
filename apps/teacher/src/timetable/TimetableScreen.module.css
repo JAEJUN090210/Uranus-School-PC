@@ -1,0 +1,97 @@
+.name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.back {
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  color: var(--seed-color-fg-neutral-muted);
+  background: none;
+  cursor: pointer;
+}
+
+.back:hover {
+  color: var(--seed-color-fg-neutral);
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--seed-color-stroke-focus-ring);
+  outline-offset: 2px;
+}
+
+.buttons {
+  display: flex;
+  gap: var(--seed-dimension-x2);
+}
+
+.layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  gap: var(--seed-dimension-x5);
+  align-items: start;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--seed-dimension-x3) var(--seed-dimension-x5);
+  align-items: center;
+}
+
+.views {
+  width: 216px;
+}
+
+.target {
+  display: flex;
+  gap: var(--seed-dimension-x1);
+  align-items: center;
+}
+
+.target > :nth-child(2) {
+  width: 170px;
+}
+
+.issues h3 {
+  margin: 0 0 var(--seed-dimension-x1);
+}
+
+.issues ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.issues li + li {
+  border-top: 1px solid var(--seed-color-stroke-neutral-subtle);
+}
+
+.issues button {
+  width: 100%;
+  padding: var(--seed-dimension-x2_5) 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.issues button:focus-visible {
+  outline: 2px solid var(--seed-color-stroke-focus-ring);
+  outline-offset: 2px;
+}
+
+.issues button:hover {
+  text-decoration: underline;
+}
+
+.issues[data-tone="critical"] button {
+  color: var(--seed-color-fg-critical-contrast);
+}

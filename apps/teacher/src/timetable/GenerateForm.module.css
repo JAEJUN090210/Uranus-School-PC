@@ -1,0 +1,17 @@
+.heading {
+  margin: var(--seed-dimension-x2) 0 0;
+}
+
+.weight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x2);
+}
+
+.errors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x2);
+  margin: 0;
+  padding-left: var(--seed-dimension-x5);
+}

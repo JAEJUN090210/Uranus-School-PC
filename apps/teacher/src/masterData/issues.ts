@@ -14,6 +14,8 @@ import { DAYS } from "./slots";
 export interface Issue {
   type: string;
   slot: (Omit<Slot, "period"> & { period: number | null }) | null;
+  /** 문제가 생긴 수업의 자리. */
+  blockIds?: string[];
   lessonIds: string[];
   classId: string | null;
   teacherId: string | null;
@@ -27,7 +29,7 @@ export interface Names {
   teachers: Teacher[];
   rooms: Room[];
   subjects: Subject[];
-  lessons: Lesson[];
+  lessons: Pick<Lesson, "id" | "name" | "classIds" | "sections">[];
 }
 
 /** 문제를 사용자가 고칠 수 있는 문장으로 바꾼다. */
@@ -82,6 +84,16 @@ export function issueText(issue: Issue, names: Names): string {
       return `${who}의 ${when} 수업이 ${actual}시간이라 하루 최대 ${limit}시간을 넘어요.`;
     case "TEACHER_CONSECUTIVE_LIMIT":
       return `${who}의 ${when} 수업이 ${actual}시간 이어져서 최대 ${limit}시간을 넘어요.`;
+    case "UNPLACED":
+      return `${lessons} 수업을 놓지 못했어요.`;
+    case "FIXED_MOVED":
+      return `${lessons} 수업이 정해 둔 시간이 아닌 ${when}에 있어요.`;
+    case "SUBJECT_REPEATED_IN_DAY":
+      return `${lessons} 수업이 ${when}에 ${issue.blockIds?.length ?? 2}번 있어요.`;
+    case "SUBJECT_ALWAYS_SAME_PERIOD":
+      return `${lessons} 수업이 늘 같은 교시에 있어요.`;
+    case "TEACHER_UNBALANCED":
+      return `${who}의 수업이 가장 많은 날과 적은 날의 차이가 ${actual}시간이에요.`;
     default:
       return "알 수 없는 문제가 있어요. 앱을 새 버전으로 바꾼 뒤 다시 확인해 주세요.";
   }

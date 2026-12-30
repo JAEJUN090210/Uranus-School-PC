@@ -1,0 +1,18 @@
+.progress {
+  display: flex;
+  gap: var(--seed-dimension-x4);
+  align-items: center;
+}
+
+.progress > :first-child,
+.progress > :last-child {
+  flex-shrink: 0;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
