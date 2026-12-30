@@ -1,11 +1,11 @@
 import { ActionButton, ResponsivePair, SegmentedControl } from "@seed-design/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { FormField } from "@uranus/shared/components/FormField";
+import { Notice } from "@uranus/shared/components/Notice";
+import { SelectField } from "@uranus/shared/components/SelectField";
+import { useToast } from "@uranus/shared/components/Toast";
 import { type FormEvent, useState } from "react";
 import { type ApiError, request } from "../api";
-import { FormField } from "../components/FormField";
-import { Notice } from "../components/Notice";
-import { SelectField } from "../components/SelectField";
-import { useToast } from "../components/Toast";
 import { useCheck, useLessons } from "../masterData/data";
 import { type Issue, issueText } from "../masterData/issues";
 import shared from "../masterData/RecordScreen.module.css";

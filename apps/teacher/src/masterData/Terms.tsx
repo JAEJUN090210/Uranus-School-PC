@@ -1,5 +1,5 @@
-import { FormField } from "../components/FormField";
-import { SelectField } from "../components/SelectField";
+import { FormField } from "@uranus/shared/components/FormField";
+import { SelectField } from "@uranus/shared/components/SelectField";
 import { remove, save, type Term, termName, useTerms } from "./data";
 import { type FormProps, RecordScreen } from "./RecordScreen";
 import styles from "./RecordScreen.module.css";

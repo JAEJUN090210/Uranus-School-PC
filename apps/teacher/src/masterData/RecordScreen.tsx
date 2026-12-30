@@ -1,10 +1,10 @@
 import { IconMagnifyingglassLine, IconPlusLine } from "@karrotmarket/react-monochrome-icon";
 import { ActionButton, PrefixIcon, SearchInput } from "@seed-design/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ConfirmDialog } from "@uranus/shared/components/ConfirmDialog";
+import { Notice } from "@uranus/shared/components/Notice";
+import { useToast } from "@uranus/shared/components/Toast";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { ConfirmDialog } from "../components/ConfirmDialog";
-import { Notice } from "../components/Notice";
-import { useToast } from "../components/Toast";
 import { useGuard, useUnsaved } from "../components/UnsavedGuard";
 import { fieldErrorsOf, messageOf, usagesOf } from "../messages";
 import styles from "./RecordScreen.module.css";

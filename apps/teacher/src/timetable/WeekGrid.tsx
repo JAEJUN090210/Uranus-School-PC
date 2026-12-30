@@ -1,4 +1,5 @@
 import { IconLockLine } from "@karrotmarket/react-monochrome-icon";
+import styles from "@uranus/shared/grid.module.css";
 import { type DragEvent, useState } from "react";
 import type { Schedule, Slot } from "../masterData/data";
 import type { Issue } from "../masterData/issues";
@@ -6,7 +7,6 @@ import { DAYS } from "../masterData/slots";
 import { type Cell, clustersOf } from "./grid";
 import type { Target } from "./moving";
 import { NOTES } from "./notes";
-import styles from "./WeekGrid.module.css";
 
 /** 수업을 골라 옮길 때 필요한 것. 없으면 보기만 한다. */
 export interface Editing {

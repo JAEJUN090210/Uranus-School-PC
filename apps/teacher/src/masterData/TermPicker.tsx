@@ -1,4 +1,4 @@
-import { Picker } from "../components/SelectField";
+import { Picker } from "@uranus/shared/components/SelectField";
 import { useGuard } from "../components/UnsavedGuard";
 import { termName } from "./data";
 import { useCurrentTerm } from "./term";

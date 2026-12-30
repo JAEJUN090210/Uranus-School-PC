@@ -1,11 +1,11 @@
 import { IconMagnifyingglassLine } from "@karrotmarket/react-monochrome-icon";
 import { ActionButton, Badge, PrefixIcon, SearchInput } from "@seed-design/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ConfirmDialog } from "@uranus/shared/components/ConfirmDialog";
+import { FormField } from "@uranus/shared/components/FormField";
+import { Notice } from "@uranus/shared/components/Notice";
+import { useToast } from "@uranus/shared/components/Toast";
 import { type FormEvent, useState } from "react";
-import { ConfirmDialog } from "../components/ConfirmDialog";
-import { FormField } from "../components/FormField";
-import { Notice } from "../components/Notice";
-import { useToast } from "../components/Toast";
 import { useGuard, useUnsaved } from "../components/UnsavedGuard";
 import { teacherName, useTeachers } from "../masterData/data";
 import master from "../masterData/MasterData.module.css";

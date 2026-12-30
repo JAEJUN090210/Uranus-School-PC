@@ -8,6 +8,7 @@
 |---|---|
 | `apps/teacher` | 교사용 앱. 화면은 React와 TypeScript, 창은 Tauri 2 |
 | `crates/uranus-client` | 서버 통신과 로그인 유지 (Rust) |
+| `packages/shared` | 두 앱이 함께 쓰는 부품, 주간 시간표, 인쇄, 빌드 설정 |
 | `packages/design` | Turquoise 디자인 시스템의 스타일, 글꼴, 라이선스 |
 
 ## 준비
@@ -73,7 +74,7 @@ $env:URANUS_API_URL = "https://서버 주소"; pnpm --filter teacher tauri build
 ## 시간표 조회
 
 - 교사는 로그인하면 이번 주 본인 시간표를 봅니다. 앱은 창으로 돌아올 때와 5분마다 바뀌었는지 확인합니다.
-- 받은 시간표는 이 컴퓨터의 `localStorage`에 저장합니다(`viewing/saved.ts`). 연결이 끊기면 받은 시각과 함께 보여주고, 로그아웃하거나 로그인이 끝나면 지웁니다.
+- 받은 시간표는 이 컴퓨터의 `localStorage`에 저장합니다(`viewing/saved.ts`, 공용 `saved.ts`). 연결이 끊기면 받은 시각과 함께 보여주고, 로그아웃하거나 로그인이 끝나면 지웁니다.
 - 연결 없이 앱을 켜면 저장해 둔 시간표만 보여주는 상태(`SessionProvider`의 `reconnect`)로 시작하고, 30초마다 다시 연결합니다.
 
 ## 교사 계정과 학교 설정
@@ -83,5 +84,5 @@ $env:URANUS_API_URL = "https://서버 주소"; pnpm --filter teacher tauri build
 ## 디자인
 
 - 부품은 `@seed-design/react`를 쓰고, 모양은 `packages/design`의 Turquoise 스타일을 씁니다.
-- Turquoise 스타일은 `@seed-design/css` 3.7.1을 고친 것입니다. 부품이 원래 SEED 스타일을 불러오지 않도록 `vite.config.ts`에서 뺍니다. `@seed-design` 버전을 올릴 때는 Turquoise 스타일도 같은 버전으로 맞춰야 합니다.
+- Turquoise 스타일은 `@seed-design/css` 3.7.1을 고친 것입니다. 부품이 원래 SEED 스타일을 불러오지 않도록 `packages/shared/vite.ts`에서 뺍니다. `@seed-design` 버전을 올릴 때는 Turquoise 스타일도 같은 버전으로 맞춰야 합니다.
 - 라이선스와 고지는 `packages/design/licenses`에 있으며 설치 파일에도 들어갑니다.

@@ -1,4 +1,5 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { ConfirmDialog } from "@uranus/shared/components/ConfirmDialog";
 import {
   createContext,
   type ReactNode,
@@ -10,7 +11,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { ConfirmDialog } from "./ConfirmDialog";
 
 interface Guard {
   /** 저장하지 않은 내용이 있으면 먼저 물어본 뒤 실행한다. */

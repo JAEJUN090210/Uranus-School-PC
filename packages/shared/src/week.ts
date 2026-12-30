@@ -1,6 +1,30 @@
-import { DAYS } from "../masterData/slots";
-import type { WeekSheet } from "../timetable/print/sheets";
-import type { Day, Lesson, Week } from "./data";
+import { DAYS } from "./days";
+import type { WeekSheet } from "./paper";
+
+/** 공개된 시간표의 하루. 날짜는 2027-03-08, 시각은 09:00:00 형식이다. */
+export interface Day {
+  date: string;
+  inTerm: boolean;
+  /** 이 날 적용되는 시간표를 공개한 때. 공개한 시간표가 없으면 null이다. */
+  publishedAt: string | null;
+  periods: { startsAt: string; endsAt: string }[];
+  lessons: Lesson[];
+}
+
+/** 이동수업이면 name에 묶음 이름이 있고 sections가 여러 개일 수 있다. */
+export interface Lesson {
+  id: string;
+  lessonId: string;
+  period: number;
+  length: number;
+  name: string | null;
+  classes: string[];
+  sections: { subject: string; shortName: string; room: string | null; teachers: string[] }[];
+}
+
+export interface Week {
+  days: Day[];
+}
 
 /** 누구의 시간표인지. 칸에 적는 내용이 달라진다. */
 export type View = "class" | "teacher" | "room";

@@ -1,9 +1,9 @@
 import { ActionButton, Dialog, Portal, ResponsivePair } from "@seed-design/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Notice } from "@uranus/shared/components/Notice";
+import { useToast } from "@uranus/shared/components/Toast";
 import { useState } from "react";
 import { exchangeFile, saveFile, saveReceived } from "../api";
-import { Notice } from "../components/Notice";
-import { useToast } from "../components/Toast";
 import { useGuard, useUnsaved } from "../components/UnsavedGuard";
 import { ErrorTable, excelErrorsOf } from "../masterData/ExcelButtons";
 import { messageOf } from "../messages";

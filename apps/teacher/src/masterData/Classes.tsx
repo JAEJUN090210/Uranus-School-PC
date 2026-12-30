@@ -1,8 +1,8 @@
 import { SegmentedControl } from "@seed-design/react";
+import { CheckField } from "@uranus/shared/components/CheckField";
+import { FormField } from "@uranus/shared/components/FormField";
+import { SelectField } from "@uranus/shared/components/SelectField";
 import { request } from "../api";
-import { CheckField } from "../components/CheckField";
-import { FormField } from "../components/FormField";
-import { SelectField } from "../components/SelectField";
 import { messageOf } from "../messages";
 import { className, type Room, remove, type SchoolClass, save, useClasses, useRooms } from "./data";
 import { type FormProps, RecordScreen } from "./RecordScreen";

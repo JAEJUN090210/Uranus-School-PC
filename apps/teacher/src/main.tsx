@@ -1,5 +1,5 @@
 import "@uranus/design/styles.css";
-import "./app.css";
+import "@uranus/shared/base.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";

@@ -5,12 +5,12 @@ import {
 } from "@karrotmarket/react-monochrome-icon";
 import { ActionButton, Callout, Icon, PrefixIcon, SegmentedControl } from "@seed-design/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ConfirmDialog } from "@uranus/shared/components/ConfirmDialog";
+import { Notice } from "@uranus/shared/components/Notice";
+import { Picker } from "@uranus/shared/components/SelectField";
+import { useToast } from "@uranus/shared/components/Toast";
 import { useState } from "react";
 import { request, saveFile } from "../api";
-import { ConfirmDialog } from "../components/ConfirmDialog";
-import { Notice } from "../components/Notice";
-import { Picker } from "../components/SelectField";
-import { useToast } from "../components/Toast";
 import { type Term, termName, useSchedule } from "../masterData/data";
 import { type Issue, issueText, type Names } from "../masterData/issues";
 import master from "../masterData/MasterData.module.css";

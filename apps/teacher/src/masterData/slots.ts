@@ -1,6 +1,7 @@
+import { DAYS } from "@uranus/shared/days";
 import type { Slot } from "./data";
 
-export const DAYS = ["월", "화", "수", "목", "금"];
+export { DAYS };
 
 /** 이어진 교시를 묶어 "월1, 금5-7"처럼 적는다. */
 export function formatSlots(slots: Slot[]): string {

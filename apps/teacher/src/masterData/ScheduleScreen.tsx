@@ -1,12 +1,12 @@
 import { ActionButton } from "@seed-design/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { FormField } from "@uranus/shared/components/FormField";
+import { Notice } from "@uranus/shared/components/Notice";
+import { Picker, SelectField } from "@uranus/shared/components/SelectField";
+import { useToast } from "@uranus/shared/components/Toast";
 import { useState } from "react";
 import { request } from "../api";
-import { FormField } from "../components/FormField";
-import { Notice } from "../components/Notice";
-import { Picker, SelectField } from "../components/SelectField";
 import { TimeField } from "../components/TimeField";
-import { useToast } from "../components/Toast";
 import { useUnsaved } from "../components/UnsavedGuard";
 import { messageOf } from "../messages";
 import { type Schedule, useClasses, useSchedule } from "./data";

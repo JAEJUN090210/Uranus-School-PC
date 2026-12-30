@@ -1,26 +1,27 @@
 import { ActionButton } from "@seed-design/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
-import type { ApiError } from "../api";
-import { Notice } from "../components/Notice";
-import { useToast } from "../components/Toast";
-import master from "../masterData/MasterData.module.css";
-import shared from "../masterData/RecordScreen.module.css";
-import { messageOf } from "../messages";
-import { useSession } from "../session";
-import { Paper, printPaper } from "../timetable/print/Paper";
-import { SheetView } from "../timetable/print/SheetView";
-import { useWeek, type Week } from "./data";
-import { WeekTable } from "./WeekTable";
-import styles from "./WeekView.module.css";
+import { Disconnected } from "@uranus/shared/components/Disconnected";
+import { Notice } from "@uranus/shared/components/Notice";
+import { Paper, printPaper } from "@uranus/shared/components/Paper";
+import { WeekTable } from "@uranus/shared/components/WeekTable";
+import { isNetworkError } from "@uranus/shared/errors";
+import { useChangeNotice } from "@uranus/shared/useChangeNotice";
+import { useNow } from "@uranus/shared/useNow";
 import {
   currentMonday,
   emptyReason,
   moveWeek,
-  receivedAt,
   sheetOf,
   type View,
   weekLabel,
-} from "./week";
+} from "@uranus/shared/week";
+import { type ReactNode, useState } from "react";
+import master from "../masterData/MasterData.module.css";
+import shared from "../masterData/RecordScreen.module.css";
+import { messageOf } from "../messages";
+import { useSession } from "../session";
+import { SheetView } from "../timetable/print/SheetView";
+import { useWeek } from "./data";
+import styles from "./WeekView.module.css";
 
 /** 한 주의 시간표. 주를 옮기고, 인쇄하고, 연결이 끊기면 마지막으로 받은 것을 보여준다. */
 export function WeekView(props: {
@@ -44,8 +45,7 @@ export function WeekView(props: {
   const week = useWeek(query, monday);
   useChangeNotice(`${query}|${monday}`, week.data);
 
-  const disconnected =
-    reconnect !== undefined || (week.error as unknown as ApiError | null)?.kind === "network";
+  const disconnected = reconnect !== undefined || isNetworkError(week.error);
   const reasons = week.data?.days.map(emptyReason) ?? [];
   // 닷새 모두 같은 이유로 비어 있으면 표 대신 한 번만 알려준다.
   const reason = reasons.every((item) => item === reasons[0]) ? reasons[0] : undefined;
@@ -136,65 +136,4 @@ export function WeekView(props: {
       )}
     </>
   );
-}
-
-/** 같은 시간표를 다시 받았는데 내용이 다르면 알려준다. */
-function useChangeNotice(key: string, data: Week | undefined) {
-  const last = useRef<{ key: string; data: Week }>(undefined);
-  const toast = useToast();
-  useEffect(() => {
-    if (!data) return;
-    const before = last.current;
-    last.current = { key, data };
-    if (before?.key === key && before.data !== data) toast("시간표가 바뀌었어요");
-  }, [key, data, toast]);
-}
-
-const RETRY_EVERY = 30 * 1000;
-
-function Disconnected(props: {
-  /** 보여주는 시간표를 받은 시각. 받아 둔 것이 없으면 undefined이다. */
-  at: number | undefined;
-  now: Date;
-  retry: () => Promise<unknown>;
-}) {
-  const [trying, setTrying] = useState(false);
-  const mounted = useRef(true);
-  const attempt = useRef(props.retry);
-  attempt.current = props.retry;
-  useEffect(() => {
-    mounted.current = true;
-    const timer = setInterval(() => attempt.current(), RETRY_EVERY);
-    return () => {
-      mounted.current = false;
-      clearInterval(timer);
-    };
-  }, []);
-  const retry = async () => {
-    setTrying(true);
-    await props.retry();
-    if (mounted.current) setTrying(false);
-  };
-  return (
-    <div className={styles.disconnected}>
-      <Notice tone="warning">
-        {props.at === undefined
-          ? "연결이 끊겼어요. 연결되면 저절로 다시 불러와요."
-          : `연결이 끊겨서 ${receivedAt(props.at, props.now)}에 받은 시간표를 보여 드려요. 그사이 바뀌었을 수 있어요.`}
-      </Notice>
-      <ActionButton variant="neutralSolid" size="medium" loading={trying} onClick={retry}>
-        다시 연결하기
-      </ActionButton>
-    </div>
-  );
-}
-
-/** 오늘과 진행 중인 교시를 보여주기 위해 시각을 다시 읽는다. */
-function useNow(): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 15 * 1000);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
 }

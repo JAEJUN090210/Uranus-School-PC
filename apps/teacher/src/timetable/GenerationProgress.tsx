@@ -1,8 +1,8 @@
 import { ActionButton, ProgressCircle } from "@seed-design/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@uranus/shared/components/Toast";
 import { useEffect, useState } from "react";
 import { request } from "../api";
-import { useToast } from "../components/Toast";
 import { messageOf } from "../messages";
 import type { Timetable } from "./data";
 import styles from "./GenerationProgress.module.css";

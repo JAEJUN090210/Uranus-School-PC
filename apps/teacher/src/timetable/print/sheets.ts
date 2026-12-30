@@ -1,3 +1,4 @@
+import type { Paper, WeekSheet } from "@uranus/shared/paper";
 import { className, type Schedule } from "../../masterData/data";
 import type { Names } from "../../masterData/issues";
 import type { PlacedLesson } from "../data";
@@ -5,35 +6,13 @@ import { type Cell, cellsOf, clustersOf, periodsByDay, targetsOf, type View } fr
 
 /** all로 시작하는 것은 모든 학급이나 교사를 한 표에 모은 것이다. */
 export type Kind = View | "allClasses" | "allTeachers";
-export type Paper = "A4" | "A3";
-
 type Lookup = Omit<Names, "lessons">;
-
-/** 가로로 놓은 종이의 크기(mm). */
-export const PAPERS: Record<Paper, { width: number; height: number }> = {
-  A4: { width: 297, height: 210 },
-  A3: { width: 420, height: 297 },
-};
 
 /** 한눈에 보는 표에서 한 장에 들어가는 줄 수. */
 const ROWS = {
   allTeachers: { A4: 20, A3: 30 },
   allClasses: { A4: 22, A3: 34 },
 };
-
-export interface WeekSheet {
-  type: "week";
-  title: string;
-  /** 교시마다 요일별 칸. 앞 교시에서 이어지는 칸은 null이다. */
-  rows: { period: number; startsAt: string; days: (WeekCell | null)[] }[];
-}
-
-export interface WeekCell {
-  /** 이어지는 교시 수. */
-  span: number;
-  /** 시간이 겹치는 수업이 있으면 여러 개다. */
-  lessons: { title: string; lines: string[] }[];
-}
 
 export interface TeachersSheet {
   type: "allTeachers";

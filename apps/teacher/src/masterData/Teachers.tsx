@@ -1,7 +1,7 @@
 import { Badge, Checkbox, Chip, Field, Switch, TextField } from "@seed-design/react";
+import { FormField } from "@uranus/shared/components/FormField";
 import { useMemo } from "react";
 import { request } from "../api";
-import { FormField } from "../components/FormField";
 import {
   teacherName as displayName,
   hoursOf,

@@ -1,5 +1,5 @@
 import { Badge } from "@seed-design/react";
-import { Notice } from "../components/Notice";
+import { Notice } from "@uranus/shared/components/Notice";
 import shared from "../masterData/RecordScreen.module.css";
 import { messageOf } from "../messages";
 import { isGenerating, shortDate, type Timetable, useTimetables } from "./data";

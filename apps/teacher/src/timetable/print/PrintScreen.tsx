@@ -1,7 +1,9 @@
 import { ActionButton, Checkbox, Chip } from "@seed-design/react";
+import { CheckField } from "@uranus/shared/components/CheckField";
+import { Paper, printPaper } from "@uranus/shared/components/Paper";
+import { SelectField } from "@uranus/shared/components/SelectField";
+import { PAPERS, type Paper as PaperSize } from "@uranus/shared/paper";
 import { useEffect, useRef, useState } from "react";
-import { CheckField } from "../../components/CheckField";
-import { SelectField } from "../../components/SelectField";
 import { type Term, termName, useSchedule } from "../../masterData/data";
 import type { Names } from "../../masterData/issues";
 import { ClassChips } from "../../masterData/LessonFields";
@@ -13,18 +15,9 @@ import { type Detail, shortDate } from "../data";
 import { targetsOf } from "../grid";
 import type { Shown } from "../TimetableScreen";
 import screen from "../TimetableScreen.module.css";
-import { Paper, printPaper } from "./Paper";
 import styles from "./PrintScreen.module.css";
 import { SheetView } from "./SheetView";
-import {
-  classSheets,
-  type Kind,
-  PAPERS,
-  type Paper as PaperSize,
-  type Sheet,
-  teacherSheets,
-  weekSheets,
-} from "./sheets";
+import { classSheets, type Kind, type Sheet, teacherSheets, weekSheets } from "./sheets";
 
 const KINDS: Record<Kind, string> = {
   class: "학급별",

@@ -1,4 +1,4 @@
-import type { ApiError } from "./api";
+import { type ApiError, describeError } from "@uranus/shared/errors";
 
 const MESSAGES: Record<string, string> = {
   INVALID_CREDENTIALS: "학교 코드, 아이디, 비밀번호를 다시 확인해 주세요.",
@@ -23,24 +23,7 @@ const MESSAGES: Record<string, string> = {
   PASSWORD_UNCHANGED: "지금 비밀번호와 다른 비밀번호로 정해 주세요.",
 };
 
-/** 오류를 사용자가 다음에 할 일을 알 수 있는 문장으로 바꾼다. */
-export function messageOf(error: unknown): string {
-  const { kind, ...rest } = error as ApiError;
-  switch (kind) {
-    case "network":
-      return "서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.";
-    case "file":
-      return "파일을 읽거나 저장할 수 없어요. 엑셀에서 파일을 닫은 뒤 다시 시도해 주세요.";
-    case "sessionExpired":
-      return "로그인한 지 오래되어 로그아웃됐어요. 다시 로그인해 주세요.";
-    case "api": {
-      const { code, message } = rest as { code: string; message: string };
-      return MESSAGES[code] ?? (message || "잠시 후 다시 시도해 주세요.");
-    }
-    default:
-      return "문제가 생겼어요. 잠시 후 다시 시도해 주세요.";
-  }
-}
+export const messageOf = (error: unknown) => describeError(error, MESSAGES);
 
 /** 서버가 알려준 입력 칸별 오류. */
 export function fieldErrorsOf(error: unknown): Record<string, string> {

@@ -1,6 +1,6 @@
 import { ChipTabs } from "@seed-design/react";
+import { Notice } from "@uranus/shared/components/Notice";
 import { useState } from "react";
-import { Notice } from "../components/Notice";
 import { useGuard } from "../components/UnsavedGuard";
 import { CheckScreen } from "./CheckScreen";
 import { Classes } from "./Classes";
