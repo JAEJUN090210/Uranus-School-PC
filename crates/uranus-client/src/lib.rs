@@ -147,15 +147,18 @@ impl<S: TokenStore> Client<S> {
 
     /// 엑셀 파일을 올린다.
     pub async fn upload(&self, path: &str, file: Vec<u8>) -> Result<Value, Error> {
-        let bytes = self
-            .send(path, |url| {
-                let part = Part::bytes(file.clone()).file_name("upload.xlsx");
-                self.http
-                    .post(url)
-                    .multipart(Form::new().part("file", part))
-            })
-            .await?;
-        parse(&bytes)
+        parse(&self.exchange(path, file).await?)
+    }
+
+    /// 엑셀 파일을 올리고 결과도 파일로 받는다.
+    pub async fn exchange(&self, path: &str, file: Vec<u8>) -> Result<Vec<u8>, Error> {
+        self.send(path, |url| {
+            let part = Part::bytes(file.clone()).file_name("upload.xlsx");
+            self.http
+                .post(url)
+                .multipart(Form::new().part("file", part))
+        })
+        .await
     }
 
     /// 액세스 토큰을 붙여 보낸다. 서버가 토큰을 먼저 만료시켰을 수 있으므로 한 번만 갱신해서 다시 보낸다.

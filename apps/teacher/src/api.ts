@@ -47,3 +47,13 @@ export const saveFile = (path: string, name: string) =>
 /** 엑셀 파일을 골라 올린다. again이면 마지막에 고른 파일을 다시 올린다. 취소하면 null이다. */
 export const uploadFile = <T>(path: string, again: boolean) =>
   invoke<T | null>("upload_file", { path, again });
+
+/**
+ * 엑셀 파일을 골라 올리고 결과 파일을 받아 둔다. 취소하면 false이다.
+ * 결과는 비밀번호처럼 다시 받을 수 없는 내용이라 화면에 넘어오지 않는다. saveReceived로 저장한다.
+ */
+export const exchangeFile = (path: string, again: boolean) =>
+  invoke<boolean>("exchange_file", { path, again });
+
+/** 받아 둔 결과를 저장할 곳을 묻는다. 취소하면 false이고, 다시 저장할 수 있다. */
+export const saveReceived = (name: string) => invoke<boolean>("save_received", { name });

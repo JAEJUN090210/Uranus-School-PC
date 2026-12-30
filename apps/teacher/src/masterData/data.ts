@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { request } from "../api";
+import { type Me, request } from "../api";
 import type { Issue } from "./issues";
 
 export interface Term {
@@ -79,6 +79,8 @@ export interface Schedule {
 }
 
 export interface Settings {
+  teacherNameVisibility: "FULL" | "MASKED" | "HIDDEN";
+  swapApproval: "PEER_AND_ADMIN" | "PEER_ONLY";
   maxDailyLessons: number;
   maxConsecutiveLessons: number;
 }
@@ -90,6 +92,7 @@ export const useTerms = () => useList<Term[]>("/admin/terms");
 export const useSubjects = () => useList<Subject[]>("/admin/subjects");
 export const useRooms = () => useList<Room[]>("/admin/rooms");
 export const useTeachers = () => useList<Teacher[]>("/admin/teachers");
+export const useSchool = () => useList<Me["school"]>("/admin/school");
 export const useSettings = () => useList<Settings>("/admin/settings");
 
 /** 학기에 딸린 자료. 아직 학기가 없으면 불러오지 않는다. */
