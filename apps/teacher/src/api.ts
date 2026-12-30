@@ -16,7 +16,7 @@ export interface Me {
 
 /** Rust 쪽 uranus-client의 Error와 같은 모양이다. */
 export type ApiError =
-  | { kind: "network" | "sessionExpired" | "unexpectedResponse" | "invalidAddress" }
+  | { kind: "network" | "sessionExpired" | "unexpectedResponse" | "invalidAddress" | "file" }
   | { kind: "api"; status: number; code: string; message: string; details: unknown };
 
 export const login = (schoolCode: string, loginId: string, password: string) =>
@@ -39,3 +39,11 @@ export function request<T>(
 ) {
   return invoke<T>("request", { method, path, body });
 }
+
+/** 저장할 곳을 물어본 뒤 파일을 받는다. 취소하면 false이다. */
+export const saveFile = (path: string, name: string) =>
+  invoke<boolean>("save_file", { path, name });
+
+/** 엑셀 파일을 골라 올린다. again이면 마지막에 고른 파일을 다시 올린다. 취소하면 null이다. */
+export const uploadFile = <T>(path: string, again: boolean) =>
+  invoke<T | null>("upload_file", { path, again });

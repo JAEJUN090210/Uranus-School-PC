@@ -19,6 +19,9 @@ pub enum Error {
     },
     #[error("서버의 응답을 이해할 수 없습니다")]
     UnexpectedResponse,
+    /// 이 컴퓨터의 파일을 읽거나 저장하지 못했다.
+    #[error("파일을 읽거나 저장할 수 없습니다")]
+    File,
     #[error("허용하지 않는 주소입니다")]
     InvalidAddress,
 }

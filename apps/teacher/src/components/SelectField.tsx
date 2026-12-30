@@ -10,11 +10,12 @@ interface PickerProps {
   value: string;
   options: Option[];
   onValueChange: (value: string) => void;
+  size?: "medium" | "large";
   "aria-label"?: string;
 }
 
 /** 여러 개 중 하나를 고르는 목록. */
-export function Picker({ value, options, onValueChange, ...label }: PickerProps) {
+export function Picker({ value, options, onValueChange, size, ...label }: PickerProps) {
   return (
     <Select.Root
       value={[value]}

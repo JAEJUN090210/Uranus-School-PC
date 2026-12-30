@@ -11,7 +11,8 @@ pub use error::Error;
 pub use store::CredentialStore;
 pub use store::TokenStore;
 
-use reqwest::{Method, StatusCode, Url};
+use reqwest::multipart::{Form, Part};
+use reqwest::{Method, RequestBuilder, StatusCode, Url};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::time::{Duration, Instant};
@@ -127,35 +128,51 @@ impl<S: TokenStore> Client<S> {
         path: &str,
         body: Option<&Value>,
     ) -> Result<Value, Error> {
+        let bytes = self
+            .send(path, |url| {
+                let request = self.http.request(method.clone(), url);
+                match body {
+                    Some(body) => request.json(body),
+                    None => request,
+                }
+            })
+            .await?;
+        parse(&bytes)
+    }
+
+    /// 엑셀 같은 파일을 받는다.
+    pub async fn download(&self, path: &str) -> Result<Vec<u8>, Error> {
+        self.send(path, |url| self.http.get(url)).await
+    }
+
+    /// 엑셀 파일을 올린다.
+    pub async fn upload(&self, path: &str, file: Vec<u8>) -> Result<Value, Error> {
+        let bytes = self
+            .send(path, |url| {
+                let part = Part::bytes(file.clone()).file_name("upload.xlsx");
+                self.http
+                    .post(url)
+                    .multipart(Form::new().part("file", part))
+            })
+            .await?;
+        parse(&bytes)
+    }
+
+    /// 액세스 토큰을 붙여 보낸다. 서버가 토큰을 먼저 만료시켰을 수 있으므로 한 번만 갱신해서 다시 보낸다.
+    async fn send(
+        &self,
+        path: &str,
+        build: impl Fn(Url) -> RequestBuilder,
+    ) -> Result<Vec<u8>, Error> {
         let url = self.api_url(path)?;
         let access = self.access_token().await?;
-        match self.send(method.clone(), &url, &access, body).await {
-            // 서버가 토큰을 먼저 만료시켰을 수 있으므로 한 번만 갱신해서 다시 보낸다.
+        match fetch(build(url.clone()).bearer_auth(&access)).await {
             Err(Error::Api { status: 401, .. }) => {
                 let access = self.renew(&access).await?;
-                self.send(method, &url, &access, body).await
+                fetch(build(url).bearer_auth(&access)).await
             }
             result => result,
         }
-    }
-
-    async fn send(
-        &self,
-        method: Method,
-        url: &Url,
-        access: &str,
-        body: Option<&Value>,
-    ) -> Result<Value, Error> {
-        let mut request = self.http.request(method, url.clone()).bearer_auth(access);
-        if let Some(body) = body {
-            request = request.json(body);
-        }
-        let response = checked(request.send().await?).await?;
-        let bytes = response.bytes().await?;
-        if bytes.is_empty() {
-            return Ok(Value::Null);
-        }
-        serde_json::from_slice(&bytes).map_err(|_| Error::UnexpectedResponse)
     }
 
     async fn access_token(&self) -> Result<String, Error> {
@@ -242,6 +259,18 @@ impl<S: TokenStore> Client<S> {
         }
         Ok(url)
     }
+}
+
+async fn fetch(request: RequestBuilder) -> Result<Vec<u8>, Error> {
+    let response = checked(request.send().await?).await?;
+    Ok(response.bytes().await?.to_vec())
+}
+
+fn parse(bytes: &[u8]) -> Result<Value, Error> {
+    if bytes.is_empty() {
+        return Ok(Value::Null);
+    }
+    serde_json::from_slice(bytes).map_err(|_| Error::UnexpectedResponse)
 }
 
 async fn checked(response: reqwest::Response) -> Result<reqwest::Response, Error> {

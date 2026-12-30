@@ -34,13 +34,18 @@ interface Props<T extends { id: string }, V> {
   nameOf: (item: T) => string;
   searchText: (item: T) => string;
   toValues: (item: T | undefined) => V;
-  validate: (values: V) => Errors<V>;
+  validate: (values: V, item: T | undefined) => Errors<V>;
   Form: (props: FormProps<V>) => ReactNode;
-  /** warning은 일부만 저장됐을 때 알려줄 내용이다. */
-  save: (values: V, item: T | undefined) => Promise<{ item: T; warning?: string }>;
+  /** message는 기본 안내 대신, warning은 일부만 저장됐을 때 보여준다. */
+  save: (
+    values: V,
+    item: T | undefined,
+  ) => Promise<{ item: T; message?: string; warning?: string }>;
   remove: (item: T) => Promise<unknown>;
   /** 자료가 하나도 없을 때의 안내. */
   empty: string;
+  /** 목록 위에 보여줄 내용. 다른 목록으로 바꾸는 버튼은 useGuard로 감싼다. */
+  heading?: ReactNode;
 }
 
 /** 받침에 맞춰 "과목이", "교사가"처럼 붙인다. */
@@ -72,9 +77,19 @@ export function RecordScreen<T extends { id: string }, V extends object>(props: 
     return () => setDirty(false);
   }, [dirty, setDirty]);
 
-  const focusFirst = () => form.current?.querySelector<HTMLElement>("input, button")?.focus();
+  // 다른 자료를 열면 입력 칸을 새로 만들어, 펼쳐 둔 상태가 다음 자료로 이어지지 않게 한다.
+  const [opened, setOpened] = useState(0);
+  const focusNext = useRef(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 새 입력 칸이 생긴 뒤에 초점을 옮긴다.
+  useEffect(() => {
+    if (!focusNext.current) return;
+    focusNext.current = false;
+    form.current?.querySelector<HTMLElement>("input:not([type=radio])")?.focus();
+  }, [opened]);
 
-  const open = (item: T | undefined) => {
+  const open = (item: T | undefined, focus = false) => {
+    focusNext.current = focus;
+    setOpened((count) => count + 1);
     const next = toValues(item);
     setSelected(item);
     setInitial(next);
@@ -86,13 +101,12 @@ export function RecordScreen<T extends { id: string }, V extends object>(props: 
 
   const saving = useMutation({
     mutationFn: () => props.save(values, selected),
-    onSuccess: async ({ item, warning }) => {
+    onSuccess: async ({ item, message, warning }) => {
       await queries.invalidateQueries();
       // 새로 추가한 뒤에는 이어서 다음 자료를 입력할 수 있게 비운다.
-      open(selected ? item : undefined);
+      open(selected ? item : undefined, !selected);
       if (warning) toast(warning, "critical");
-      else toast(selected ? "저장했어요" : `${nameOf(item)} 추가했어요`);
-      if (!selected) focusFirst();
+      else toast(message ?? (selected ? "저장했어요" : `${nameOf(item)} 추가했어요`));
     },
     onError: (error) => setErrors(fieldErrorsOf(error) as Errors<V>),
   });
@@ -110,7 +124,7 @@ export function RecordScreen<T extends { id: string }, V extends object>(props: 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (saving.isPending) return;
-    const found = props.validate(values);
+    const found = props.validate(values, selected);
     setErrors(found);
     if (Object.values(found).every((message) => !message)) saving.mutate();
   };
@@ -122,6 +136,7 @@ export function RecordScreen<T extends { id: string }, V extends object>(props: 
   return (
     <div className={styles.layout}>
       <section className={styles.card} aria-label={`${kind} 목록`}>
+        {props.heading}
         <div className={styles.tools}>
           <SearchInput.Root value={search} onValueChange={setSearch} className={styles.search}>
             <PrefixIcon svg={<IconMagnifyingglassLine />} />
@@ -130,12 +145,7 @@ export function RecordScreen<T extends { id: string }, V extends object>(props: 
           <ActionButton
             variant="neutralWeak"
             size="medium"
-            onClick={() =>
-              leave(() => {
-                open(undefined);
-                focusFirst();
-              })
-            }
+            onClick={() => leave(() => open(undefined, true))}
           >
             <PrefixIcon svg={<IconPlusLine />} />
             {kind} 추가
@@ -196,6 +206,7 @@ export function RecordScreen<T extends { id: string }, V extends object>(props: 
         <form ref={form} className={styles.form} onSubmit={submit} noValidate>
           {saving.error ? <Notice tone="critical">{messageOf(saving.error)}</Notice> : null}
           <Form
+            key={opened}
             values={values}
             errors={errors}
             change={(part) => setValues((current) => ({ ...current, ...part }))}

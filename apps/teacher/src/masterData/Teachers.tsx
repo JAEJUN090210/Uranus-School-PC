@@ -3,6 +3,8 @@ import { useMemo } from "react";
 import { request } from "../api";
 import { FormField } from "../components/FormField";
 import {
+  teacherName as displayName,
+  hoursOf,
   remove,
   type Slot,
   save,
@@ -38,9 +40,6 @@ interface Row extends Teacher {
   hours: number;
 }
 
-const displayName = (teacher: Pick<Teacher, "name" | "label">) =>
-  teacher.label ? `${teacher.name}(${teacher.label})` : teacher.name;
-
 const slotKey = (slot: Slot) => `${slot.day}-${slot.period}`;
 const toSlot = (key: string): Slot => {
   const [day = 0, period = 0] = key.split("-").map(Number);
@@ -63,7 +62,7 @@ export function Teachers({ termId }: { termId: string | undefined }) {
     if (!teachers.data || (termId && (!conditions.data || !lessons.data))) return undefined;
     const hours = new Map<string, number>();
     for (const lesson of lessons.data ?? []) {
-      const length = lesson.blocks.reduce((sum, block) => sum + block, 0);
+      const length = hoursOf(lesson);
       for (const id of lesson.sections.flatMap((section) => section.teacherIds)) {
         hours.set(id, (hours.get(id) ?? 0) + length);
       }

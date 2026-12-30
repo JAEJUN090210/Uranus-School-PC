@@ -1,0 +1,31 @@
+.card {
+  gap: var(--seed-dimension-x6);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: var(--seed-dimension-x2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  gap: var(--seed-dimension-x3);
+  align-items: center;
+  padding: var(--seed-dimension-x3) 0;
+  border-bottom: 1px solid var(--seed-color-stroke-neutral-subtle);
+}
+
+.list li:last-child {
+  border-bottom: 0;
+}
+
+.list[data-tone="critical"] {
+  --seed-prefix-icon-color: var(--seed-color-fg-critical);
+}
+
+.list[data-tone="warning"] {
+  --seed-prefix-icon-color: var(--seed-color-fg-warning);
+}
