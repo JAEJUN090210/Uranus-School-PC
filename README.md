@@ -52,6 +52,11 @@ $env:URANUS_API_URL = "https://서버 주소"; pnpm --filter teacher tauri build
 - 갱신 토큰은 한 번만 쓸 수 있습니다. 그래서 갱신은 한 번에 하나만 실행하고, 앱도 하나만 켤 수 있습니다.
 - 화면에서는 `src/api.ts`의 함수로만 서버를 호출합니다.
 
+## 기초 자료 화면
+
+- 자료마다 `RecordScreen`에 표의 칸, 입력 칸, 저장 방법만 정해 주면 목록, 추가, 수정, 삭제가 같은 방식으로 움직입니다.
+- 저장하지 않은 내용이 있을 때 화면을 옮기는 버튼은 `useGuard().leave`로 감쌉니다. 창을 닫을 때도 같은 확인을 거칩니다.
+
 ## 디자인
 
 - 부품은 `@seed-design/react`를 쓰고, 모양은 `packages/design`의 Turquoise 스타일을 씁니다.

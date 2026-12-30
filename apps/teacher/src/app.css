@@ -6,6 +6,11 @@ body {
   word-break: keep-all;
 }
 
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--seed-color-stroke-neutral-weak) transparent;
+}
+
 h1,
 p {
   margin: 0;
