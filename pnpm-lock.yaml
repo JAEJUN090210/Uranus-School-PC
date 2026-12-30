@@ -23,6 +23,9 @@ importers:
       '@seed-design/react':
         specifier: 3.6.2
         version: 3.6.2(@seed-design/css@3.7.1)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(embla-carousel@8.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tanstack/react-query':
+        specifier: ^5.109.0
+        version: 5.109.0(@types/react@19.3.4)(react@19.3.1)
       '@tauri-apps/api':
         specifier: ^2.13.0
         version: 2.13.0
@@ -712,6 +715,18 @@ packages:
 
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
+
+  '@tanstack/query-core@5.109.0':
+    resolution: {integrity: sha512-D4HU6uqb2+PQfew0sr2nPJNrN3r10DNohrrlRoqaPXu8UznIt0VlIpfVRAlihfnmt3J0clIc/inD5qja5c2Weg==}
+
+  '@tanstack/react-query@5.109.0':
+    resolution: {integrity: sha512-qjyRLMe2kAm2yfoKdj+epKcQ/OcFggVDvDAr1MHxrOnoRKTx9oHqdynnVXjuIG8NsP861td1QvwD4OTesUSdwg==}
+    peerDependencies:
+      '@types/react': ^18 || ^19
+      react: ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   '@tauri-apps/api@2.13.0':
     resolution: {integrity: sha512-O0uLpOZcFxbHMtkSv8sE6WNTuoUu4pOHtKQn0R6GPAFNJaOgaFa+LrR3emw1jRWA9ebVC8PZUS3Q2p881yFNrA==}
@@ -2277,6 +2292,15 @@ snapshots:
       - embla-carousel
 
   '@swc/helpers@0.5.24': {}
+
+  '@tanstack/query-core@5.109.0': {}
+
+  '@tanstack/react-query@5.109.0(@types/react@19.3.4)(react@19.3.1)':
+    dependencies:
+      '@tanstack/query-core': 5.109.0
+      react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.4
 
   '@tauri-apps/api@2.13.0': {}
 

@@ -14,6 +14,7 @@
     "@karrotmarket/react-monochrome-icon": "^1.40.0",
     "@seed-design/css": "3.7.1",
     "@seed-design/react": "3.6.2",
+    "@tanstack/react-query": "^5.109.0",
     "@tauri-apps/api": "^2.13.0",
     "@uranus/design": "workspace:*",
     "react": "^19.3.1",

@@ -7,6 +7,12 @@ const MESSAGES: Record<string, string> = {
   CURRENT_PASSWORD_MISMATCH: "지금 비밀번호가 맞지 않아요.",
   PASSWORD_POLICY: "영문, 숫자, 특수문자를 모두 넣어 8자 이상으로 정해 주세요.",
   PASSWORD_TOO_LONG: "비밀번호가 너무 길어요.",
+  DUPLICATE: "같은 이름으로 이미 등록되어 있어요.",
+  TERM_OVERLAP: "다른 학기와 기간이 겹쳐요. 날짜를 확인해 주세요.",
+  IN_USE: "다른 곳에서 쓰고 있어서 삭제할 수 없어요.",
+  REFERENCE_CONFLICT: "연결된 자료가 그사이 바뀌었어요. 화면을 새로 연 뒤 다시 시도해 주세요.",
+  NOT_FOUND: "그사이 삭제된 자료예요. 목록을 다시 확인해 주세요.",
+  FORBIDDEN: "학교 관리자만 할 수 있어요.",
   PASSWORD_UNCHANGED: "지금 비밀번호와 다른 비밀번호로 정해 주세요.",
 };
 
@@ -25,6 +31,18 @@ export function messageOf(error: unknown): string {
     default:
       return "문제가 생겼어요. 잠시 후 다시 시도해 주세요.";
   }
+}
+
+/** 서버가 알려준 입력 칸별 오류. */
+export function fieldErrorsOf(error: unknown): Record<string, string> {
+  const details = (error as { details?: { fields?: Record<string, string> } } | null)?.details;
+  return details?.fields ?? {};
+}
+
+/** 삭제하려는 자료를 쓰고 있는 곳. */
+export function usagesOf(error: unknown): string[] {
+  const details = (error as { details?: { usages?: string[] } } | null)?.details;
+  return details?.usages ?? [];
 }
 
 export const isSessionExpired = (error: unknown) => (error as ApiError).kind === "sessionExpired";

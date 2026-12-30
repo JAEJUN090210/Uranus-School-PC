@@ -32,6 +32,10 @@ export const logout = () => invoke<void>("logout");
 
 export const getMe = () => request<Me>("GET", "/auth/me");
 
-function request<T>(method: "GET" | "POST" | "PUT" | "DELETE", path: string, body?: unknown) {
+export function request<T>(
+  method: "GET" | "POST" | "PUT" | "DELETE",
+  path: string,
+  body?: unknown,
+) {
   return invoke<T>("request", { method, path, body });
 }

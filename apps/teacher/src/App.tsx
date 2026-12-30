@@ -3,9 +3,11 @@ import { useCallback, useEffect, useState } from "react";
 import { getMe, logout, type Me, restore, type Session } from "./api";
 import { isSessionExpired, messageOf } from "./messages";
 import { schoolCode } from "./schoolCode";
+import { Admin } from "./screens/Admin";
 import { ChangePassword } from "./screens/ChangePassword";
 import { Home } from "./screens/Home";
 import { Login } from "./screens/Login";
+import { SessionProvider } from "./session";
 
 type View =
   | { name: "loading" }
@@ -82,6 +84,14 @@ export function App() {
     case "changePassword":
       return <ChangePassword onChanged={proceed} onExpired={fail} onLogout={leave} />;
     case "home":
-      return <Home me={view.me} onLogout={leave} />;
+      return (
+        <SessionProvider me={view.me} onExpired={fail}>
+          {view.me.role === "SCHOOL_ADMIN" ? (
+            <Admin onLogout={leave} />
+          ) : (
+            <Home me={view.me} onLogout={leave} />
+          )}
+        </SessionProvider>
+      );
   }
 }
