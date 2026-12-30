@@ -1,0 +1,50 @@
+.details {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--seed-dimension-x2) var(--seed-dimension-x4);
+  margin: 0;
+}
+
+.details dt {
+  color: var(--seed-color-fg-neutral-muted);
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--seed-dimension-x2);
+}
+
+.bulk {
+  display: flex;
+  gap: var(--seed-dimension-x2);
+}
+
+.dialog {
+  width: 440px;
+  max-width: calc(100vw - 64px);
+}
+
+.wide {
+  width: 640px;
+  max-width: calc(100vw - 64px);
+}
+
+.body {
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+/* 비밀번호는 비슷한 글자를 헷갈리지 않게 크게 보여준다. */
+.password {
+  font-family: Consolas, monospace;
+  font-size: 20px;
+  letter-spacing: 1px;
+  user-select: all;
+}

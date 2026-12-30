@@ -1,13 +1,13 @@
 import { ActionButton } from "@seed-design/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { request } from "../api";
 import { FormField } from "../components/FormField";
 import { Notice } from "../components/Notice";
 import { Picker, SelectField } from "../components/SelectField";
 import { TimeField } from "../components/TimeField";
 import { useToast } from "../components/Toast";
-import { useGuard } from "../components/UnsavedGuard";
+import { useUnsaved } from "../components/UnsavedGuard";
 import { messageOf } from "../messages";
 import { type Schedule, useClasses, useSchedule } from "./data";
 import shared from "./RecordScreen.module.css";
@@ -49,15 +49,11 @@ function Editor({ termId, saved }: { termId: string; saved: Schedule }) {
   const [patternError, setPatternError] = useState<string>();
   const [checked, setChecked] = useState(false);
   const classes = useClasses(termId).data ?? [];
-  const { setDirty } = useGuard();
   const toast = useToast();
   const queries = useQueryClient();
 
   const dirty = JSON.stringify(value) !== JSON.stringify(saved);
-  useEffect(() => {
-    setDirty(dirty);
-    return () => setDirty(false);
-  }, [dirty, setDirty]);
+  useUnsaved(dirty);
 
   const saving = useMutation({
     mutationFn: () => request<Schedule>("PUT", `/admin/terms/${termId}/schedule`, value),

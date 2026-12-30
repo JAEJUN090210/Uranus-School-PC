@@ -14,6 +14,8 @@ const MESSAGES: Record<string, string> = {
   NOT_SCHEDULABLE: "기초 자료에 고칠 곳이 있어서 편성할 수 없어요.",
   NOT_PUBLISHABLE: "꼭 고칠 곳이 남아 있어서 공개할 수 없어요.",
   TIMETABLE_PUBLISHED: "공개한 시간표는 바꾸거나 삭제할 수 없어요.",
+  LOGIN_ID_TAKEN: "이미 쓰고 있는 아이디예요. 다른 아이디로 정해 주세요.",
+  ACCOUNT_ALREADY_LINKED: "이미 계정이 있는 교사예요. 목록을 다시 확인해 주세요.",
   IN_USE: "다른 곳에서 쓰고 있어서 삭제할 수 없어요.",
   REFERENCE_CONFLICT: "연결된 자료가 그사이 바뀌었어요. 화면을 새로 연 뒤 다시 시도해 주세요.",
   NOT_FOUND: "그사이 삭제된 자료예요. 목록을 다시 확인해 주세요.",

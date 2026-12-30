@@ -195,6 +195,23 @@ async fn sends_files_again_after_refreshing_the_token() {
 }
 
 #[tokio::test]
+async fn receives_a_file_for_an_uploaded_file() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/api/v1/admin/accounts/excel"))
+        .and(body_string_contains("아이디 목록"))
+        .respond_with(ResponseTemplate::new(200).set_body_bytes([80, 75, 1, 2]))
+        .mount(&server)
+        .await;
+    let (client, _) = login(&server, tokens("a1", "r1", 900)).await;
+
+    let file = "아이디 목록".as_bytes().to_vec();
+    let received = client.exchange("/admin/accounts/excel", file).await;
+
+    assert_eq!(received.unwrap(), [80, 75, 1, 2]);
+}
+
+#[tokio::test]
 async fn logout_forgets_the_token_even_when_offline() {
     let store = MemoryStore::with("saved");
     let client = Client::new("http://127.0.0.1:1", store.clone()).unwrap();

@@ -18,7 +18,7 @@ interface Count {
 type Result = Record<"subjects" | "rooms" | "teachers" | "classes" | "lessons", Count>;
 
 /** row는 엑셀에 보이는 행 번호이고, 시트 전체의 문제면 null이다. */
-interface ExcelError {
+export interface ExcelError {
   sheet: string;
   row: number | null;
   column: string | null;
@@ -33,7 +33,7 @@ const KINDS: [keyof Result, string][] = [
   ["lessons", "수업"],
 ];
 
-const excelErrorsOf = (error: unknown): ExcelError[] => {
+export const excelErrorsOf = (error: unknown): ExcelError[] => {
   const failure = error as ApiError | null;
   if (failure?.kind !== "api" || failure.code !== "EXCEL_INVALID") return [];
   return (failure.details as { issues?: ExcelError[] } | null)?.issues ?? [];
@@ -143,7 +143,7 @@ export function ExcelButtons({ termId, termName }: { termId: string; termName: s
   );
 }
 
-function ErrorTable({ errors }: { errors: ExcelError[] }) {
+export function ErrorTable({ errors }: { errors: ExcelError[] }) {
   return (
     <table className={shared.table}>
       <thead>

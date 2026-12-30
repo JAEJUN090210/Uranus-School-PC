@@ -5,7 +5,7 @@ import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "rea
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Notice } from "../components/Notice";
 import { useToast } from "../components/Toast";
-import { useGuard } from "../components/UnsavedGuard";
+import { useGuard, useUnsaved } from "../components/UnsavedGuard";
 import { fieldErrorsOf, messageOf, usagesOf } from "../messages";
 import styles from "./RecordScreen.module.css";
 
@@ -67,15 +67,12 @@ export function RecordScreen<T extends { id: string }, V extends object>(props: 
   const [search, setSearch] = useState("");
   const [deleting, setDeleting] = useState(false);
   const form = useRef<HTMLFormElement>(null);
-  const { leave, setDirty } = useGuard();
+  const { leave } = useGuard();
   const toast = useToast();
   const queries = useQueryClient();
 
   const dirty = JSON.stringify(values) !== JSON.stringify(initial);
-  useEffect(() => {
-    setDirty(dirty);
-    return () => setDirty(false);
-  }, [dirty, setDirty]);
+  useUnsaved(dirty);
 
   // 다른 자료를 열면 입력 칸을 새로 만들어, 펼쳐 둔 상태가 다음 자료로 이어지지 않게 한다.
   const [opened, setOpened] = useState(0);

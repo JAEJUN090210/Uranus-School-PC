@@ -36,7 +36,8 @@ async fn change_password(
 }
 
 #[tauri::command]
-async fn logout(api: State<'_, Api>) -> Result<(), Error> {
+async fn logout(api: State<'_, Api>, received: State<'_, ReceivedFile>) -> Result<(), Error> {
+    received.0.lock().unwrap().take();
     api.logout().await;
     Ok(())
 }
@@ -61,6 +62,59 @@ async fn save_file(
     name: String,
 ) -> Result<bool, Error> {
     let content = api.download(&path).await?;
+    write_picked(app, name, &content).await
+}
+
+/// 고른 엑셀 파일을 올린다. `again`이면 마지막에 고른 파일을 다시 올린다. 고르지 않으면 `None`이다.
+#[tauri::command]
+async fn upload_file(
+    app: AppHandle,
+    api: State<'_, Api>,
+    last: State<'_, LastFile>,
+    path: String,
+    again: bool,
+) -> Result<Option<Value>, Error> {
+    match read_picked(app, &last, again).await? {
+        Some(content) => api.upload(&path, content).await.map(Some),
+        None => Ok(None),
+    }
+}
+
+/// 엑셀 파일을 올리고 결과 파일을 받아 둔다. 고르지 않으면 false이다.
+/// 임시 비밀번호처럼 다시 받을 수 없는 내용이라, 화면에 넘기지 않고 `save_received`로 저장할 때까지 여기에서만 들고 있는다.
+#[tauri::command]
+async fn exchange_file(
+    app: AppHandle,
+    api: State<'_, Api>,
+    last: State<'_, LastFile>,
+    received: State<'_, ReceivedFile>,
+    path: String,
+    again: bool,
+) -> Result<bool, Error> {
+    let Some(content) = read_picked(app, &last, again).await? else {
+        return Ok(false);
+    };
+    let result = api.exchange(&path, content).await?;
+    *received.0.lock().unwrap() = Some(result);
+    Ok(true)
+}
+
+/// 받아 둔 파일을 저장하고 지운다. 저장하지 않기로 하거나 실패하면 그대로 들고 있어 다시 저장할 수 있다.
+#[tauri::command]
+async fn save_received(
+    app: AppHandle,
+    received: State<'_, ReceivedFile>,
+    name: String,
+) -> Result<bool, Error> {
+    let content = received.0.lock().unwrap().clone().ok_or(Error::File)?;
+    let saved = write_picked(app, name, &content).await?;
+    if saved {
+        received.0.lock().unwrap().take();
+    }
+    Ok(saved)
+}
+
+async fn write_picked(app: AppHandle, name: String, content: &[u8]) -> Result<bool, Error> {
     let target =
         blocking(move || excel_dialog(&app).set_file_name(name).blocking_save_file()).await?;
     let Some(target) = target else {
@@ -71,16 +125,12 @@ async fn save_file(
     Ok(true)
 }
 
-/// 고른 엑셀 파일을 올린다. `again`이면 마지막에 고른 파일을 다시 올린다. 고르지 않으면 `None`이다.
-/// 화면이 파일 경로를 정하지 못하게 하려고 경로는 여기에서만 기억한다.
-#[tauri::command]
-async fn upload_file(
+/// 화면이 파일 경로를 정하지 못하게 하려고 마지막에 고른 경로는 여기에서만 기억한다.
+async fn read_picked(
     app: AppHandle,
-    api: State<'_, Api>,
-    last: State<'_, LastFile>,
-    path: String,
+    last: &LastFile,
     again: bool,
-) -> Result<Option<Value>, Error> {
+) -> Result<Option<Vec<u8>>, Error> {
     let previous = last.0.lock().unwrap().clone().filter(|_| again);
     let file = match previous {
         Some(file) => file,
@@ -91,8 +141,12 @@ async fn upload_file(
     };
     let content = std::fs::read(&file).map_err(|_| Error::File)?;
     *last.0.lock().unwrap() = Some(file);
-    api.upload(&path, content).await.map(Some)
+    Ok(Some(content))
 }
+
+/// 저장하기 전의 결과 파일.
+#[derive(Default)]
+struct ReceivedFile(Mutex<Option<Vec<u8>>>);
 
 #[derive(Default)]
 struct LastFile(Mutex<Option<PathBuf>>);
@@ -133,6 +187,7 @@ fn main() {
         }))
         .plugin(tauri_plugin_dialog::init())
         .manage(LastFile::default())
+        .manage(ReceivedFile::default())
         .setup(|app| {
             app.manage(Client::new(&api_url(), CredentialStore::new(IDENTIFIER)?)?);
             Ok(())
@@ -144,7 +199,9 @@ fn main() {
             logout,
             request,
             save_file,
-            upload_file
+            upload_file,
+            exchange_file,
+            save_received
         ])
         .run(tauri::generate_context!())
         .expect("앱을 시작하지 못했습니다");
