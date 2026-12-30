@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter teacher tauri dev",
+    "dev:student": "pnpm --filter student tauri dev",
     "lint": "biome check .",
     "format": "biome check --write .",
     "typecheck": "pnpm -r typecheck",

@@ -1,0 +1,15 @@
+[package]
+name = "uranus-school-student"
+description = "Uranus School 학생용 PC 앱"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde_json = "1"
+tauri = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"
+uranus-client = { path = "../../../crates/uranus-client" }

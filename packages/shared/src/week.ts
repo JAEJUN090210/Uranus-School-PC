@@ -19,7 +19,15 @@ export interface Lesson {
   length: number;
   name: string | null;
   classes: string[];
-  sections: { subject: string; shortName: string; room: string | null; teachers: string[] }[];
+  sections: Section[];
+}
+
+export interface Section {
+  subjectId: string;
+  subject: string;
+  shortName: string;
+  room: string | null;
+  teachers: string[];
 }
 
 export interface Week {
