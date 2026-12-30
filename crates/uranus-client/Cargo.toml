@@ -1,0 +1,21 @@
+[package]
+name = "uranus-client"
+description = "Uranus School API 연결과 로그인 유지"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+reqwest = { version = "0.13", default-features = false, features = ["json", "native-tls"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.27"
+tokio = { version = "1.55.1", features = ["sync"] }
+
+[dev-dependencies]
+tokio = { version = "1.55.1", features = ["macros", "rt-multi-thread"] }
+wiremock = "0.6.5"
+
+[target."cfg(windows)".dependencies]
+keyring-core = "1.1.1"
+windows-native-keyring-store = "1.1.0"

@@ -1,0 +1,59 @@
+# Uranus School PC
+
+학교 시간표 서비스 Uranus School의 Windows 앱입니다. 교사용 앱이 있으며, 학생용 앱을 같은 저장소에 추가할 예정입니다.
+
+## 구성
+
+| 위치 | 내용 |
+|---|---|
+| `apps/teacher` | 교사용 앱. 화면은 React와 TypeScript, 창은 Tauri 2 |
+| `crates/uranus-client` | 서버 통신과 로그인 유지 (Rust) |
+| `packages/design` | Turquoise 디자인 시스템의 스타일, 글꼴, 라이선스 |
+
+## 준비
+
+- Node.js 24, pnpm 10
+- Rust (stable), Visual Studio Build Tools의 C++ 도구와 Windows SDK
+
+```powershell
+pnpm install
+```
+
+## 실행
+
+`Uranus-School-Server`를 먼저 실행합니다. 기본 주소는 `http://localhost:8080`이며, 다른 주소는 `URANUS_API_URL`로 정합니다.
+
+```powershell
+pnpm dev
+```
+
+## 검사
+
+```powershell
+pnpm lint
+pnpm typecheck
+pnpm test
+cargo test --workspace
+```
+
+## 설치 파일 만들기
+
+서버 주소가 앱 안에 들어가므로 `URANUS_API_URL`을 반드시 정해야 합니다. 이 컴퓨터가 아닌 서버는 `https://`만 쓸 수 있습니다.
+
+```powershell
+$env:URANUS_API_URL = "https://서버 주소"; pnpm --filter teacher tauri build
+```
+
+설치 파일은 `target/release/bundle/nsis`에 만들어집니다.
+
+## 로그인 정보
+
+- 갱신 토큰은 Windows 자격 증명 관리자에 저장하고, 액세스 토큰은 메모리에만 둡니다. 둘 다 화면(WebView)에는 넘기지 않습니다.
+- 갱신 토큰은 한 번만 쓸 수 있습니다. 그래서 갱신은 한 번에 하나만 실행하고, 앱도 하나만 켤 수 있습니다.
+- 화면에서는 `src/api.ts`의 함수로만 서버를 호출합니다.
+
+## 디자인
+
+- 부품은 `@seed-design/react`를 쓰고, 모양은 `packages/design`의 Turquoise 스타일을 씁니다.
+- Turquoise 스타일은 `@seed-design/css` 3.7.1을 고친 것입니다. 부품이 원래 SEED 스타일을 불러오지 않도록 `vite.config.ts`에서 뺍니다. `@seed-design` 버전을 올릴 때는 Turquoise 스타일도 같은 버전으로 맞춰야 합니다.
+- 라이선스와 고지는 `packages/design/licenses`에 있으며 설치 파일에도 들어갑니다.
