@@ -11,6 +11,7 @@ import { Picker } from "@uranus/shared/components/SelectField";
 import { useToast } from "@uranus/shared/components/Toast";
 import { useState } from "react";
 import { request, saveFile } from "../api";
+import { LostChanges, lostChangesOf } from "../changes/LostChanges";
 import { type Term, termName, useSchedule } from "../masterData/data";
 import { type Issue, issueText, type Names } from "../masterData/issues";
 import master from "../masterData/MasterData.module.css";
@@ -86,13 +87,19 @@ export function TimetableScreen(props: {
     },
   });
   const unpublishing = useMutation({
-    mutationFn: () => request<Timetable>("DELETE", `/admin/timetables/${id}/publication`),
+    // 취소될 변경을 보여준 뒤 다시 누르면 함께 취소한다.
+    mutationFn: (cancelChanges: boolean) =>
+      request<Timetable>(
+        "DELETE",
+        `/admin/timetables/${id}/publication${cancelChanges ? "?cancelChanges=true" : ""}`,
+      ),
     onSuccess: async () => {
       await queries.invalidateQueries();
       close();
       toast("공개를 취소했어요");
     },
   });
+  const lost = lostChangesOf(unpublishing.error);
   const copying = useMutation({
     mutationFn: () =>
       request<Timetable>("POST", `/admin/timetables/${id}/copy`, {
@@ -282,12 +289,16 @@ export function TimetableScreen(props: {
           confirm="공개 취소하기"
           cancel="그대로 두기"
           pending={unpublishing.isPending}
-          onConfirm={() => unpublishing.mutate()}
-          onCancel={close}
+          onConfirm={() => unpublishing.mutate(lost.length > 0)}
+          onCancel={() => {
+            unpublishing.reset();
+            close();
+          }}
         >
-          {unpublishing.error
+          {unpublishing.error && lost.length === 0
             ? messageOf(unpublishing.error)
             : "초안으로 돌아가서 다시 고칠 수 있어요."}
+          <LostChanges items={lost} />
         </ConfirmDialog>
       )}
     </>

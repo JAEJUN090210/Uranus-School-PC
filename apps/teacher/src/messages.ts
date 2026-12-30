@@ -20,6 +20,10 @@ const MESSAGES: Record<string, string> = {
   REFERENCE_CONFLICT: "연결된 자료가 그사이 바뀌었어요. 화면을 새로 연 뒤 다시 시도해 주세요.",
   NOT_FOUND: "그사이 삭제된 자료예요. 목록을 다시 확인해 주세요.",
   FORBIDDEN: "학교 관리자만 할 수 있어요.",
+  CHANGES_WILL_BE_CANCELLED: "시간표를 바꾸면 취소되는 보강이나 교체가 있어요.",
+  LESSON_STARTED: "이미 시작한 수업이라 바꿀 수 없어요.",
+  TEACHER_BUSY: "같은 시간에 다른 수업이 있는 교사예요. 다른 교사를 골라 주세요.",
+  TEACHER_UNAVAILABLE: "그 시간에 수업할 수 없는 교사예요. 다른 교사를 골라 주세요.",
   PASSWORD_UNCHANGED: "지금 비밀번호와 다른 비밀번호로 정해 주세요.",
 };
 
