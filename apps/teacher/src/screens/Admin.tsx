@@ -2,6 +2,8 @@ import { ToastProvider } from "@uranus/shared/components/Toast";
 import { useState } from "react";
 import { Accounts } from "../accounts/Accounts";
 import { Substitutions } from "../changes/Substitutions";
+import { Swaps } from "../changes/SwapList";
+import { useAwaiting } from "../changes/swaps";
 import { Shell } from "../components/Shell";
 import { UnsavedGuard } from "../components/UnsavedGuard";
 import { type Kind, MasterData } from "../masterData/MasterData";
@@ -14,7 +16,14 @@ import { MyTimetable } from "../viewing/MyTimetable";
 import { SchoolTimetable } from "../viewing/SchoolTimetable";
 
 type Menu =
-  "mine" | "school" | "substitution" | "timetable" | "masterData" | "accounts" | "settings";
+  | "mine"
+  | "school"
+  | "substitution"
+  | "swap"
+  | "timetable"
+  | "masterData"
+  | "accounts"
+  | "settings";
 
 /** 학교 관리자 화면. 메뉴는 기능을 만들 때마다 추가한다. */
 export function Admin({ onLogout }: { onLogout: () => void }) {
@@ -28,11 +37,13 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
     setMenu(next);
     setVisit((count) => count + 1);
   };
-  const menus: [Menu, string][] = [
+  const awaiting = useAwaiting();
+  const menus: [Menu, string, number?][] = [
     // 수업을 맡은 관리자는 교사 자료와 연결되어 있다.
     ...(directory?.teacherId ? [["mine", "내 시간표"] as [Menu, string]] : []),
     ["school", "학교 시간표"],
     ["substitution", "보강"],
+    ["swap", "수업 교체", awaiting],
     ["timetable", "시간표 편성"],
     ["masterData", "기초 자료"],
     ["accounts", "교사 계정"],
@@ -47,6 +58,7 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
             {menu === "mine" && <MyTimetable />}
             {menu === "school" && <SchoolTimetable />}
             {menu === "substitution" && <Substitutions />}
+            {menu === "swap" && <Swaps />}
             {menu === "masterData" && <MasterData start={start} />}
             {menu === "timetable" && (
               <Timetables key={visit} onFix={() => open("masterData", "check")} />

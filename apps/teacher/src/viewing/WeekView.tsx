@@ -14,7 +14,7 @@ import {
   type View,
   weekLabel,
 } from "@uranus/shared/week";
-import { type ReactNode, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import master from "../masterData/MasterData.module.css";
 import shared from "../masterData/RecordScreen.module.css";
 import { messageOf } from "../messages";
@@ -34,6 +34,10 @@ export function WeekView(props: {
   tools?: ReactNode;
   /** 고를 수 있는 시간표가 없을 때의 안내. */
   empty?: ReactNode;
+  /** 표의 수업을 누를 수 있게 한다. */
+  markOf?: ComponentProps<typeof WeekTable>["markOf"];
+  /** 주 이름 옆에 적을 안내. */
+  hint?: string;
   /** 표 아래에 그 주에 맞춰 보여줄 내용. */
   below?: (monday: string) => ReactNode;
 }) {
@@ -107,6 +111,9 @@ export function WeekView(props: {
               <div className={styles.week}>
                 <h2 className="t6Bold">{weekLabel(monday)}</h2>
                 {name && <span className="t4Regular muted">{name}</span>}
+                {props.hint && week.data && !reason && (
+                  <span className={`t4Regular muted ${styles.hint}`}>{props.hint}</span>
+                )}
               </div>
               {week.error && !disconnected ? (
                 <Notice tone="critical">
@@ -121,7 +128,9 @@ export function WeekView(props: {
                   이 주의 시간표는 받아 둔 적이 없어서 보여 드릴 수 없어요.
                 </p>
               )}
-              {week.data && !reason && <WeekTable week={week.data} view={view} now={now} />}
+              {week.data && !reason && (
+                <WeekTable week={week.data} view={view} now={now} markOf={props.markOf} />
+              )}
             </>
           )}
         </section>

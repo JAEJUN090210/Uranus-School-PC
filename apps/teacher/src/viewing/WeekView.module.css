@@ -25,3 +25,7 @@
   flex-shrink: 0;
   max-height: none;
 }
+
+.hint {
+  margin-left: auto;
+}

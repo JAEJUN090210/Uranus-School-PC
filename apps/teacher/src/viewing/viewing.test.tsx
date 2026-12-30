@@ -86,6 +86,7 @@ function serve(respond: (url: URL) => unknown) {
     const url = new URL((args as { path: string }).path, "http://server");
     if (url.pathname === "/teacher/directory") return DIRECTORY;
     if (url.pathname === "/teacher/substitutions") return substitutions;
+    if (url.pathname.endsWith("/swaps")) return [];
     return respond(url);
   });
 }
@@ -217,14 +218,20 @@ test("관리자에게는 학교 시간표가, 교사로 연결된 관리자에�
   vi.mocked(invoke).mockImplementation(async (_command, args) => {
     const { path } = args as { path: string };
     if (path === "/teacher/directory") return DIRECTORY;
-    return path.startsWith("/teacher/") ? weekFrom("2027-03-08") : [];
+    return path.startsWith("/teacher/timetable") ? weekFrom("2027-03-08") : [];
   });
   show({ ...ME, role: "SCHOOL_ADMIN" });
   expect(await screen.findByRole("button", { name: "내 시간표" })).toBeTruthy();
   const menus = within(screen.getByRole("navigation"))
     .getAllByRole("button")
     .map((item) => item.textContent);
-  expect(menus.slice(0, 4)).toEqual(["내 시간표", "학교 시간표", "보강", "시간표 편성"]);
+  expect(menus.slice(0, 5)).toEqual([
+    "내 시간표",
+    "학교 시간표",
+    "보강",
+    "수업 교체",
+    "시간표 편성",
+  ]);
 });
 
 test("주말에는 다음 주를 보여주고 달이 바뀌는 주를 알맞게 적는다", () => {
