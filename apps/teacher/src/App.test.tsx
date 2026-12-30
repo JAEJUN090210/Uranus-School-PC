@@ -5,10 +5,6 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 const invoke = vi.hoisted(() => vi.fn());
 vi.mock("@tauri-apps/api/core", () => ({ invoke }));
 
-vi.mock("@tauri-apps/api/window", () => ({
-  getCurrentWindow: () => ({ onCloseRequested: async () => () => {}, destroy: () => {} }),
-}));
-
 import { App } from "./App";
 
 const ME = {
@@ -29,7 +25,7 @@ const WEEK = {
   })),
 };
 const respond = ({ path }: { path: string }) => {
-  if (/^\/teacher\/(substitutions|swaps|notices)/.test(path)) return [];
+  if (/^\/teacher\/(substitutions|swaps|notices|news)/.test(path)) return [];
   return path === "/auth/me" ? ME : WEEK;
 };
 

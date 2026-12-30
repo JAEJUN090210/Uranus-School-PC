@@ -3,6 +3,8 @@ import { request } from "../api";
 import { type Section, useClasses, useRooms, useSubjects, useTeachers } from "../masterData/data";
 import type { Issue, Names } from "../masterData/issues";
 
+export { shortDate } from "@uranus/shared/labels";
+
 export type Importance = "LOW" | "MEDIUM" | "HIGH";
 
 export interface Timetable {
@@ -81,8 +83,3 @@ export function useNames(termId: string): Omit<Names, "lessons"> | undefined {
   if (!classes || !teachers || !rooms || !subjects) return undefined;
   return { classes, teachers, rooms, subjects };
 }
-
-export const shortDate = (date: string) => {
-  const [, month, day] = date.split("-").map(Number);
-  return `${month}월 ${day}일`;
-};

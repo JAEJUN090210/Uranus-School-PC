@@ -3,9 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
-vi.mock("@tauri-apps/api/window", () => ({
-  getCurrentWindow: () => ({ onCloseRequested: async () => () => {}, destroy: vi.fn() }),
-}));
 
 import { invoke } from "@tauri-apps/api/core";
 import {
@@ -86,7 +83,7 @@ function serve(respond: (url: URL) => unknown) {
     const url = new URL((args as { path: string }).path, "http://server");
     if (url.pathname === "/teacher/directory") return DIRECTORY;
     if (url.pathname === "/teacher/substitutions") return substitutions;
-    if (/\/(swaps|notices)$/.test(url.pathname)) return [];
+    if (/\/(swaps|notices|news)$/.test(url.pathname)) return [];
     return respond(url);
   });
 }

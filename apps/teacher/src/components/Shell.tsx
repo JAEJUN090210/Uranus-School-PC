@@ -1,5 +1,6 @@
 import { ActionButton } from "@seed-design/react";
-import type { ReactNode } from "react";
+import { NewsSettingsDialog } from "@uranus/shared/components/NewsSettings";
+import { type ReactNode, useState } from "react";
 import { useMe } from "../session";
 import styles from "./Shell.module.css";
 import { useGuard } from "./UnsavedGuard";
@@ -20,6 +21,7 @@ export function Shell<Menu extends string>(props: {
 }) {
   const me = useMe();
   const { leave } = useGuard();
+  const [setting, setSetting] = useState(false);
   return (
     <div className={styles.layout}>
       <nav className={styles.navigation} aria-label="주 메뉴">
@@ -45,6 +47,19 @@ export function Shell<Menu extends string>(props: {
             </button>
           );
         })}
+        <button
+          type="button"
+          className={`t4Regular ${styles.item} ${styles.settings}`}
+          onClick={() => setSetting(true)}
+        >
+          알림 설정
+        </button>
+        {setting && (
+          <NewsSettingsDialog
+            kinds={[["timetable", "시간표 변경과 수업 교체 알림 받기"]]}
+            onClose={() => setSetting(false)}
+          />
+        )}
         <div className={styles.account}>
           <span>
             <strong className="t4Bold">{me.name}</strong>

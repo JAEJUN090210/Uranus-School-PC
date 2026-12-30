@@ -4,9 +4,11 @@ import { Swaps } from "../changes/SwapList";
 import { useAwaiting } from "../changes/swaps";
 import { type MenuItem, Shell } from "../components/Shell";
 import { UnsavedGuard } from "../components/UnsavedGuard";
+import { NewsWatcher } from "../news/NewsWatcher";
 import { useUnreadNotices } from "../notices/data";
 import { Notices } from "../notices/Notices";
 import { useSession } from "../session";
+import { useDirectory } from "../viewing/data";
 import { MyTimetable } from "../viewing/MyTimetable";
 import { SchoolTimetable } from "../viewing/SchoolTimetable";
 
@@ -18,6 +20,13 @@ export function Teacher({ onLogout }: { onLogout: () => void }) {
   const admin = me.role === "SCHOOL_ADMIN";
   const awaiting = useAwaiting();
   const [menu, setMenu] = useState<Menu>(admin ? "school" : "mine");
+  /** 알림을 눌러서 열 때 보여줄 주. visit이 바뀌면 화면을 새로 연다. */
+  const [start, setStart] = useState<{ week?: string; visit: number }>({ visit: 0 });
+  const directory = useDirectory().data;
+  const open = (next: Menu, week?: string) => {
+    setMenu(next);
+    setStart(({ visit }) => ({ week, visit: visit + 1 }));
+  };
   const unread = useUnreadNotices();
   const menus: MenuItem<Menu>[] = [
     ...(admin ? [] : [["mine", "내 시간표"] as [Menu, string]]),
@@ -29,9 +38,15 @@ export function Teacher({ onLogout }: { onLogout: () => void }) {
   return (
     <ToastProvider>
       <UnsavedGuard>
-        <Shell menus={menus} current={menu} onOpen={setMenu} onLogout={onLogout}>
-          {menu === "mine" && <MyTimetable />}
-          {menu === "school" && <SchoolTimetable />}
+        <NewsWatcher
+          teacherId={directory?.teacherId}
+          onOpen={({ date, swap }) =>
+            swap && !date ? open("swap") : open(admin ? "school" : "mine", date)
+          }
+        />
+        <Shell menus={menus} current={menu} onOpen={open} onLogout={onLogout}>
+          {menu === "mine" && <MyTimetable key={start.visit} start={start.week} />}
+          {menu === "school" && <SchoolTimetable key={start.visit} start={start.week} />}
           {menu === "swap" && <Swaps />}
           {menu === "notice" && <Notices />}
         </Shell>

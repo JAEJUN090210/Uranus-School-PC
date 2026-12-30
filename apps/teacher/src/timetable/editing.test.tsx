@@ -2,9 +2,6 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
-vi.mock("@tauri-apps/api/window", () => ({
-  getCurrentWindow: () => ({ onCloseRequested: async () => () => {}, destroy: vi.fn() }),
-}));
 
 import { button, open, reject, server, TERM } from "../masterData/testing";
 import type { Detail, PlacedLesson, Timetable } from "./data";

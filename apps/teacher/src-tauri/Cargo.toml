@@ -13,6 +13,5 @@ reqwest = { version = "0.13", default-features = false }
 serde_json = "1"
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
-tauri-plugin-opener = "2"
-tauri-plugin-single-instance = "2"
 uranus-client = { path = "../../../crates/uranus-client" }
+uranus-desktop = { path = "../../../crates/uranus-desktop" }
