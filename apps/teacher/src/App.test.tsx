@@ -29,7 +29,7 @@ const WEEK = {
   })),
 };
 const respond = ({ path }: { path: string }) => {
-  if (/^\/teacher\/(substitutions|swaps)/.test(path)) return [];
+  if (/^\/teacher\/(substitutions|swaps|notices)/.test(path)) return [];
   return path === "/auth/me" ? ME : WEEK;
 };
 

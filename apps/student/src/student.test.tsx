@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
 import { invoke } from "@tauri-apps/api/core";
+import type { Notice } from "@uranus/shared/notices";
 import type { Lesson, Week } from "@uranus/shared/week";
 import { App } from "./App";
 import { applyChoices, checkChoices, groupsOf } from "./choices";
@@ -61,7 +62,7 @@ const weekOf = (lessons: Lesson[] = [plain, moving], monday = "2027-03-08"): Wee
 
 const REJECTED = { kind: "api", status: 404, code: "SCHOOL_CODE_NOT_FOUND", message: "" };
 /** 지금 맞는 학교 코드와 시간표. 테스트에서 바꾼다. */
-let server: { code: string; week: Week; online: boolean };
+let server: { code: string; week: Week; online: boolean; notices: Notice[] };
 let narrow = false;
 
 const show = () => {
@@ -81,7 +82,7 @@ const setUp = async () => {
 beforeEach(() => {
   localStorage.clear();
   narrow = false;
-  server = { code: "CODE2345", week: weekOf(), online: true };
+  server = { code: "CODE2345", week: weekOf(), online: true, notices: [] };
   vi.stubGlobal("matchMedia", () => ({
     matches: narrow,
     addEventListener: () => {},
@@ -92,6 +93,7 @@ beforeEach(() => {
     const { code, path } = args as { code: string; path: string };
     if (!server.online) throw { kind: "network" };
     if (code !== server.code) throw REJECTED;
+    if (path.startsWith("/notices")) return server.notices;
     return path === "/school" ? SCHOOL : server.week;
   });
   vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -272,4 +274,54 @@ test("같은 과목의 분반이 둘이면 몇 번째인지로 구분한다", ()
   expect(checkChoices(groups, choices)).toEqual({ missing: [], lost: [] });
   expect(checkChoices(groups, {}).missing).toHaveLength(1);
   expect(checkChoices(groups, { l2: { key: "x:0", label: "화학" } }).lost).toHaveLength(1);
+});
+
+const notice = (id: string, part: Partial<Notice> = {}): Notice => ({
+  id,
+  title: `${id} 안내`,
+  body: "내용",
+  author: "이*연",
+  mine: false,
+  wholeSchool: false,
+  targets: [{ grade: 2, number: null }],
+  pinned: false,
+  createdAt: "2027-03-05T01:00:00Z",
+  editedAt: null,
+  ...part,
+});
+
+test("읽지 않은 공지의 수를 보여주고, 읽으면 줄이고, 고친 공지는 다시 알려준다", async () => {
+  server.notices = [
+    notice("체육대회", { pinned: true, body: "신청은 https://example.com/form에서 해요." }),
+    notice("시험"),
+  ];
+  const user = await setUp();
+  await user.click(await button("나중에 고르기"));
+  await user.click(await button("공지, 읽지 않은 공지 2건"));
+  await user.click(await screen.findByRole("button", { name: /^고정새 글체육대회 안내/ }));
+  const article = within(await screen.findByRole("article", { name: "체육대회 안내" }));
+  await user.click(article.getByRole("link", { name: "https://example.com/form" }));
+  expect(invoke).toHaveBeenLastCalledWith("open_link", { url: "https://example.com/form" });
+  expect(screen.getByRole("button", { name: /^고정체육대회 안내/ })).toBeTruthy();
+  await user.click(await button("시간표로"));
+  expect(await button("공지, 읽지 않은 공지 1건")).toBeTruthy();
+
+  server.notices = [notice("체육대회", { editedAt: "2027-03-08T00:00:00Z" }), notice("시험")];
+  await act(() => vi.advanceTimersByTimeAsync(5 * 60 * 1000));
+  expect(await button("공지, 읽지 않은 공지 2건")).toBeTruthy();
+});
+
+test("연결이 끊기면 받아 둔 공지를 보여주고, 창이 좁으면 목록과 내용을 번갈아 보여준다", async () => {
+  narrow = true;
+  server.notices = [notice("시험")];
+  const user = await setUp();
+  await user.click(await button("나중에 고르기"));
+  await button("공지, 읽지 않은 공지 1건");
+  server.online = false;
+  await user.click(await button("공지, 읽지 않은 공지 1건"));
+  expect(await screen.findByText(/오전 9:10에 받은 공지를 보여 드려요/)).toBeTruthy();
+  await user.click(await screen.findByRole("button", { name: /시험 안내/ }));
+  expect(screen.queryByRole("region", { name: "공지 목록" })).toBeNull();
+  await user.click(await button("목록으로"));
+  expect(screen.getByRole("region", { name: "공지 목록" })).toBeTruthy();
 });

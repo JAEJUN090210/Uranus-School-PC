@@ -54,3 +54,8 @@ export const exchangeFile = (path: string, again: boolean) =>
 
 /** 받아 둔 결과를 저장할 곳을 묻는다. 취소하면 false이고, 다시 저장할 수 있다. */
 export const saveReceived = (name: string) => invoke<boolean>("save_received", { name });
+
+/** 글에 있는 주소를 브라우저로 연다. http와 https 주소만 열린다. */
+export const openLink = (url: string) => {
+  invoke<void>("open_link", { url }).catch(() => {});
+};

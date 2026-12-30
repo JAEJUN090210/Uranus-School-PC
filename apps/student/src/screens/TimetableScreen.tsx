@@ -15,11 +15,12 @@ import {
   sheetOf,
   weekLabel,
 } from "@uranus/shared/week";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { isCodeRejected, messageOf, type School } from "../api";
 import { applyChoices, checkChoices, type Group, groupsOf } from "../choices";
-import { useWeek } from "../data";
+import { useNotices, useReadMarks, useWeek } from "../data";
 import { className, type Profile } from "../profile";
+import { useNarrow } from "../useNarrow";
 import { ChangeDialog } from "./ChangeDialog";
 import { DayList } from "./DayList";
 import styles from "./TimetableScreen.module.css";
@@ -27,6 +28,7 @@ import styles from "./TimetableScreen.module.css";
 /** 고른 반의 이번 주 시간표. 창이 좁으면 하루씩 보여준다. */
 export function TimetableScreen(props: {
   profile: Profile;
+  onOpenNotices: () => void;
   onChangeSchool: () => void;
   onChangeClass: (school: School) => void;
   onChoose: (groups: Group[]) => void;
@@ -49,6 +51,8 @@ export function TimetableScreen(props: {
   const groups = useMemo(() => (week.data ? groupsOf(week.data) : []), [week.data]);
   const { missing, lost } = checkChoices(groups, profile.choices);
 
+  const { unread } = useReadMarks(useNotices(profile).data);
+
   const disconnected = isNetworkError(week.error);
   const rejected = isCodeRejected(week.error);
   const reasons = mine?.days.map(emptyReason) ?? [];
@@ -64,6 +68,15 @@ export function TimetableScreen(props: {
           <h1 className="screenTitle">{className(profile)}</h1>
         </div>
         <div className={styles.buttons}>
+          <ActionButton
+            variant="neutralWeak"
+            size="medium"
+            aria-label={unread ? `공지, 읽지 않은 공지 ${unread}건` : undefined}
+            onClick={props.onOpenNotices}
+          >
+            공지
+            {unread > 0 && <span className={`t3Bold ${styles.count}`}>{unread}</span>}
+          </ActionButton>
           <ActionButton
             variant="neutralWeak"
             size="medium"
@@ -185,18 +198,4 @@ function Prompt(props: { text: string; button: string; onClick: () => void }) {
       </ActionButton>
     </div>
   );
-}
-
-/** 닷새를 나란히 놓기에 창이 좁은지. */
-const NARROW = "(max-width: 760px)";
-
-function useNarrow(): boolean {
-  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches);
-  useEffect(() => {
-    const media = window.matchMedia(NARROW);
-    const change = () => setNarrow(media.matches);
-    media.addEventListener("change", change);
-    return () => media.removeEventListener("change", change);
-  }, []);
-  return narrow;
 }

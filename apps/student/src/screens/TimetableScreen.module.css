@@ -71,3 +71,13 @@
 .prompt > :last-child {
   flex-shrink: 0;
 }
+
+.count {
+  min-width: 20px;
+  box-sizing: border-box;
+  margin-left: var(--seed-dimension-x1_5);
+  padding: 0 var(--seed-dimension-x1_5);
+  border-radius: var(--seed-radius-full);
+  color: var(--seed-color-bg-layer-default);
+  background: var(--seed-color-bg-neutral-inverted);
+}

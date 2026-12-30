@@ -13,7 +13,8 @@ export interface Directory {
   rooms: { id: string; name: string }[];
 }
 
-function useSaved<T>(path: string | undefined) {
+/** 마지막으로 받은 자료를 저장해 두고, 연결이 끊긴 채로 켰을 때도 보여준다. */
+export function useSaved<T>(path: string | undefined) {
   const { me, reconnect } = useSession();
   const store = useMemo(
     () => ({
