@@ -15,6 +15,9 @@ const KEY = "student-profile";
 /** 마지막으로 받은 시간표. 반을 바꾸면 지운다. */
 export const weeks = savedStore("student-week:");
 
+/** 마지막으로 받은 공지. 반을 바꾸면 지운다. */
+export const notices = savedStore("student-notice:");
+
 export const profileStore = {
   load: () => readSaved<Profile>(KEY),
   save: (profile: Profile) => localStorage.setItem(KEY, JSON.stringify(profile)),

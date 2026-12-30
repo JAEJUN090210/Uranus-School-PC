@@ -4,10 +4,12 @@
 //! 화면에는 넘기지 않으며, 갱신은 한 번에 하나만 실행한다.
 
 mod error;
+mod link;
 mod store;
 mod student;
 
 pub use error::Error;
+pub use link::web_address;
 #[cfg(windows)]
 pub use store::CredentialStore;
 pub use store::TokenStore;

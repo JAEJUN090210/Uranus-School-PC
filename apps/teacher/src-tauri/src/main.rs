@@ -5,7 +5,8 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager, State, Wry};
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder};
-use uranus_client::{Client, CredentialStore, Error, Session};
+use tauri_plugin_opener::OpenerExt;
+use uranus_client::{Client, CredentialStore, Error, Session, web_address};
 
 const IDENTIFIER: &str = "com.uranus.school.teacher";
 
@@ -51,6 +52,14 @@ async fn request(
 ) -> Result<Value, Error> {
     let method = method.parse().map_err(|_| Error::InvalidAddress)?;
     api.request(method, &path, body.as_ref()).await
+}
+
+/// 글에 있는 주소를 기본 브라우저로 연다.
+#[tauri::command]
+fn open_link(app: AppHandle, url: String) -> Result<(), Error> {
+    app.opener()
+        .open_url(web_address(&url)?, None::<&str>)
+        .map_err(|_| Error::InvalidAddress)
 }
 
 /// 받은 파일을 사용자가 고른 곳에 저장한다. 저장하지 않기로 하면 false이다.
@@ -186,6 +195,7 @@ fn main() {
             }
         }))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .manage(LastFile::default())
         .manage(ReceivedFile::default())
         .setup(|app| {
@@ -201,7 +211,8 @@ fn main() {
             save_file,
             upload_file,
             exchange_file,
-            save_received
+            save_received,
+            open_link
         ])
         .run(tauri::generate_context!())
         .expect("앱을 시작하지 못했습니다");

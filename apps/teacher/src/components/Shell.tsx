@@ -4,10 +4,12 @@ import { useMe } from "../session";
 import styles from "./Shell.module.css";
 import { useGuard } from "./UnsavedGuard";
 
+/** 메뉴, 이름, 이름 옆에 적을 수와 그 뜻. 예: ["swap", "수업 교체", 2, "답할 요청"] */
+export type MenuItem<Menu> = [Menu, string, number?, string?];
+
 /** 왼쪽 메뉴와 오른쪽 화면으로 나눈 틀. */
 export function Shell<Menu extends string>(props: {
-  /** 이름 옆의 수는 답해야 할 일의 수이다. */
-  menus: [Menu, string, number?][];
+  menus: MenuItem<Menu>[];
   current: Menu;
   /** 저장하지 않은 내용이 있으면 먼저 물은 뒤 부른다. */
   onOpen: (menu: Menu) => void;
@@ -25,7 +27,7 @@ export function Shell<Menu extends string>(props: {
           <strong className="t7Bold">Uranus School</strong>
           <span className="t3Regular muted">{me.school.name}</span>
         </div>
-        {props.menus.map(([menu, label, count]) => {
+        {props.menus.map(([menu, label, count, unit]) => {
           const current = menu === props.current;
           return (
             <button
@@ -33,7 +35,7 @@ export function Shell<Menu extends string>(props: {
               type="button"
               className={`${current ? "t5Bold" : "t5Regular"} ${styles.item}`}
               aria-current={current ? "page" : undefined}
-              aria-label={count ? `${label} 답할 요청 ${count}건` : undefined}
+              aria-label={count ? `${label} ${unit} ${count}건` : undefined}
               onClick={() => {
                 if (!current || menu === props.reopen) leave(() => props.onOpen(menu));
               }}

@@ -3,9 +3,10 @@ import { ToastProvider } from "@uranus/shared/components/Toast";
 import { useState } from "react";
 import type { School } from "./api";
 import type { Choices, Group } from "./choices";
-import { type Profile, profileStore, weeks } from "./profile";
+import { notices, type Profile, profileStore, weeks } from "./profile";
 import { ChoiceStep } from "./screens/ChoiceStep";
 import { ClassStep } from "./screens/ClassStep";
+import { NoticesScreen } from "./screens/NoticesScreen";
 import { SchoolStep } from "./screens/SchoolStep";
 import { TimetableScreen } from "./screens/TimetableScreen";
 
@@ -13,7 +14,8 @@ type View =
   | { name: "school" }
   | { name: "class"; code: string; school: School }
   | { name: "choices"; profile: Profile; groups: Group[] }
-  | { name: "timetable" };
+  | { name: "timetable" }
+  | { name: "notices" };
 
 /** 처음에는 학교 코드, 반, 이동수업을 차례로 정하고, 그다음부터는 바로 시간표를 보여준다. */
 export function App() {
@@ -45,6 +47,7 @@ export function App() {
   };
   const pickClass = (next: Profile, groups: Group[]) => {
     weeks.clear();
+    notices.clear();
     queries.clear();
     save(next);
     setView(groups.length > 0 ? { name: "choices", profile: next, groups } : { name: "timetable" });
@@ -80,10 +83,14 @@ export function App() {
         {view.name === "timetable" && profile && (
           <TimetableScreen
             profile={profile}
+            onOpenNotices={() => setView({ name: "notices" })}
             onChangeSchool={() => setView({ name: "school" })}
             onChangeClass={(school) => setView({ name: "class", code: profile.code, school })}
             onChoose={(groups) => setView({ name: "choices", profile, groups })}
           />
+        )}
+        {view.name === "notices" && profile && (
+          <NoticesScreen profile={profile} onBack={() => setView({ name: "timetable" })} />
         )}
       </ToastProvider>
     </QueryClientProvider>

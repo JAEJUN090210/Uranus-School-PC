@@ -4,10 +4,12 @@ import { Accounts } from "../accounts/Accounts";
 import { Substitutions } from "../changes/Substitutions";
 import { Swaps } from "../changes/SwapList";
 import { useAwaiting } from "../changes/swaps";
-import { Shell } from "../components/Shell";
+import { type MenuItem, Shell } from "../components/Shell";
 import { UnsavedGuard } from "../components/UnsavedGuard";
 import { type Kind, MasterData } from "../masterData/MasterData";
 import { TermProvider } from "../masterData/term";
+import { useUnreadNotices } from "../notices/data";
+import { Notices } from "../notices/Notices";
 import { SchoolSettings } from "../settings/SchoolSettings";
 import { GenerationNotice } from "../timetable/GenerationNotice";
 import { Timetables } from "../timetable/Timetables";
@@ -20,6 +22,7 @@ type Menu =
   | "school"
   | "substitution"
   | "swap"
+  | "notice"
   | "timetable"
   | "masterData"
   | "accounts"
@@ -38,12 +41,14 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
     setVisit((count) => count + 1);
   };
   const awaiting = useAwaiting();
-  const menus: [Menu, string, number?][] = [
+  const unread = useUnreadNotices();
+  const menus: MenuItem<Menu>[] = [
     // 수업을 맡은 관리자는 교사 자료와 연결되어 있다.
     ...(directory?.teacherId ? [["mine", "내 시간표"] as [Menu, string]] : []),
     ["school", "학교 시간표"],
     ["substitution", "보강"],
-    ["swap", "수업 교체", awaiting],
+    ["swap", "수업 교체", awaiting, "답할 요청"],
+    ["notice", "공지", unread, "읽지 않은 공지"],
     ["timetable", "시간표 편성"],
     ["masterData", "기초 자료"],
     ["accounts", "교사 계정"],
@@ -59,6 +64,7 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
             {menu === "school" && <SchoolTimetable />}
             {menu === "substitution" && <Substitutions />}
             {menu === "swap" && <Swaps />}
+            {menu === "notice" && <Notices />}
             {menu === "masterData" && <MasterData start={start} />}
             {menu === "timetable" && (
               <Timetables key={visit} onFix={() => open("masterData", "check")} />

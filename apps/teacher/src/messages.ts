@@ -23,6 +23,8 @@ const MESSAGES: Record<string, string> = {
   CHANGES_WILL_BE_CANCELLED: "시간표를 바꾸면 취소되는 보강이나 교체가 있어요.",
   NOT_SWAPPABLE: "그사이 시간표가 바뀌어서 교체할 수 없어요. 다시 확인해 주세요.",
   SWAP_CLOSED: "이미 처리됐거나 기한이 지난 요청이에요.",
+  PIN_LIMIT: "공지는 3개까지 고정할 수 있어요. 다른 공지의 고정을 먼저 풀어 주세요.",
+  NO_TERM: "학기를 먼저 추가해야 공지를 쓸 수 있어요.",
   LESSON_STARTED: "이미 시작한 수업이라 바꿀 수 없어요.",
   TEACHER_BUSY: "같은 시간에 다른 수업이 있는 교사예요. 다른 교사를 골라 주세요.",
   TEACHER_UNAVAILABLE: "그 시간에 수업할 수 없는 교사예요. 다른 교사를 골라 주세요.",

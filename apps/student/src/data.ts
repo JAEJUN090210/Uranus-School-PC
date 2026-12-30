@@ -1,7 +1,8 @@
+import { type Notice, useReadNotices } from "@uranus/shared/notices";
 import { useSavedQuery } from "@uranus/shared/useSavedQuery";
 import type { Week } from "@uranus/shared/week";
 import { isCodeRejected, request } from "./api";
-import { type Profile, weeks } from "./profile";
+import { notices, type Profile, weeks } from "./profile";
 
 const pathOf = ({ grade, number }: Pick<Profile, "grade" | "number">, monday: string) =>
   `/timetable?grade=${grade}&number=${number}&date=${monday}`;
@@ -20,3 +21,17 @@ export const useWeek = (profile: Profile, monday: string) =>
     fetch: () => fetchWeek(profile.code, profile, monday),
     isFinal: isCodeRejected,
   });
+
+/** 우리 반이 볼 수 있는 이번 학기의 공지. */
+export function useNotices(profile: Profile) {
+  const path = `/notices?grade=${profile.grade}&number=${profile.number}`;
+  return useSavedQuery<Notice[]>({
+    name: path,
+    store: notices,
+    fetch: () => request<Notice[]>(profile.code, path),
+    isFinal: isCodeRejected,
+  });
+}
+
+export const useReadMarks = (items: Notice[] | undefined) =>
+  useReadNotices("student-notices-read", items);
