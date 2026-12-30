@@ -14,7 +14,13 @@
 }
 
 .term {
-  width: 220px;
+  display: flex;
+  gap: var(--seed-dimension-x2);
+  align-items: center;
+}
+
+.term > :last-child {
+  width: 190px;
 }
 
 .tabs {

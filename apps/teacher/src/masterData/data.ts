@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { request } from "../api";
+import type { Issue } from "./issues";
 
 export interface Term {
   id: string;
@@ -43,10 +44,33 @@ export interface TeacherCondition {
   unavailable: Slot[];
 }
 
+export interface SchoolClass {
+  id: string;
+  grade: number;
+  number: number;
+  homeRoomId: string | null;
+}
+
+/** 교실이 null이면 학급 교실에서 수업한다. */
+export interface Section {
+  subjectId: string;
+  roomId: string | null;
+  teacherIds: string[];
+}
+
+/** block은 blocks에서의 순서(0부터)이다. */
+export interface FixedSlot extends Slot {
+  block: number;
+}
+
+/** blocks는 주당 시수를 나누는 방식이다. [2, 1]은 2시간 연속 한 번과 1시간 한 번이다. */
 export interface Lesson {
   id: string;
+  name: string | null;
+  classIds: string[];
   blocks: number[];
-  sections: { teacherIds: string[] }[];
+  sections: Section[];
+  fixedSlots: FixedSlot[];
 }
 
 export interface Schedule {
@@ -76,6 +100,24 @@ export const useSchedule = (termId?: string) => useTermData<Schedule>(termId, "s
 export const useLessons = (termId?: string) => useTermData<Lesson[]>(termId, "lessons");
 export const useTeacherConditions = (termId?: string) =>
   useTermData<TeacherCondition[]>(termId, "teacher-conditions");
+
+export const useClasses = (termId?: string) => useTermData<SchoolClass[]>(termId, "classes");
+
+/** 자동 편성을 하기 전에 고칠 곳. */
+export const useCheck = (termId?: string) =>
+  useTermData<{ errors: Issue[]; warnings: Issue[] }>(termId, "timetable-check");
+
+export const className = (schoolClass: Pick<SchoolClass, "grade" | "number">) =>
+  `${schoolClass.grade}-${schoolClass.number}`;
+
+export const isMoving = (lesson: Pick<Lesson, "classIds" | "sections">) =>
+  lesson.classIds.length > 1 || lesson.sections.length > 1;
+
+export const hoursOf = (lesson: Pick<Lesson, "blocks">) =>
+  lesson.blocks.reduce((sum, block) => sum + block, 0);
+
+export const teacherName = (teacher: Pick<Teacher, "name" | "label">) =>
+  teacher.label ? `${teacher.name}(${teacher.label})` : teacher.name;
 
 /** id가 없으면 새로 만들고, 있으면 고친다. */
 export const save = <T>(path: string, id: string | undefined, body: unknown) =>

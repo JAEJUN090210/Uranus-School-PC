@@ -1,0 +1,13 @@
+.dialog {
+  width: 640px;
+  max-width: calc(100vw - 64px);
+}
+
+.body {
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.message {
+  padding-block: var(--seed-dimension-x3);
+}

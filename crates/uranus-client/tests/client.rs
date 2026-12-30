@@ -3,7 +3,7 @@ use serde_json::{Value, json};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use uranus_client::{Client, Error, TokenStore};
-use wiremock::matchers::{body_partial_json, header, method, path};
+use wiremock::matchers::{body_partial_json, body_string_contains, header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 #[derive(Clone, Default)]
@@ -159,6 +159,39 @@ async fn reports_why_the_server_refused() {
     let sent = serde_json::to_value(&error).unwrap();
     assert_eq!(sent["kind"], "api");
     assert_eq!(sent["code"], "DUPLICATE");
+}
+
+#[tokio::test]
+async fn sends_files_again_after_refreshing_the_token() {
+    let server = MockServer::start().await;
+    expect_refresh(&server, "r1", tokens("a2", "r2", 900)).await;
+    let url = || path("/api/v1/admin/terms/1/excel");
+    Mock::given(url())
+        .and(header("authorization", "Bearer a1"))
+        .respond_with(problem(401, "UNAUTHENTICATED"))
+        .mount(&server)
+        .await;
+    Mock::given(method("POST"))
+        .and(url())
+        .and(header("authorization", "Bearer a2"))
+        .and(body_string_contains("name=\"file\""))
+        .and(body_string_contains("엑셀 내용"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "lessons": 1 })))
+        .mount(&server)
+        .await;
+    Mock::given(method("GET"))
+        .and(url())
+        .respond_with(ResponseTemplate::new(200).set_body_bytes([80, 75, 0, 255]))
+        .mount(&server)
+        .await;
+    let (client, _) = login(&server, tokens("a1", "r1", 900)).await;
+
+    let file = "엑셀 내용".as_bytes().to_vec();
+    let uploaded = client.upload("/admin/terms/1/excel", file).await.unwrap();
+
+    assert_eq!(uploaded["lessons"], 1);
+    let downloaded = client.download("/admin/terms/1/excel").await.unwrap();
+    assert_eq!(downloaded, [80, 75, 0, 255]);
 }
 
 #[tokio::test]

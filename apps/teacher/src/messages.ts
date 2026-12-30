@@ -9,6 +9,7 @@ const MESSAGES: Record<string, string> = {
   PASSWORD_TOO_LONG: "비밀번호가 너무 길어요.",
   DUPLICATE: "같은 이름으로 이미 등록되어 있어요.",
   TERM_OVERLAP: "다른 학기와 기간이 겹쳐요. 날짜를 확인해 주세요.",
+  EXCEL_INVALID: "고칠 내용이 있어서 아무것도 저장하지 않았어요.",
   IN_USE: "다른 곳에서 쓰고 있어서 삭제할 수 없어요.",
   REFERENCE_CONFLICT: "연결된 자료가 그사이 바뀌었어요. 화면을 새로 연 뒤 다시 시도해 주세요.",
   NOT_FOUND: "그사이 삭제된 자료예요. 목록을 다시 확인해 주세요.",
@@ -22,6 +23,8 @@ export function messageOf(error: unknown): string {
   switch (kind) {
     case "network":
       return "서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.";
+    case "file":
+      return "파일을 읽거나 저장할 수 없어요. 엑셀에서 파일을 닫은 뒤 다시 시도해 주세요.";
     case "sessionExpired":
       return "로그인한 지 오래되어 로그아웃됐어요. 다시 로그인해 주세요.";
     case "api": {
