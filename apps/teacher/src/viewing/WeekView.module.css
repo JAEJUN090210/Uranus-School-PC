@@ -15,3 +15,13 @@
   gap: var(--seed-dimension-x3);
   align-items: baseline;
 }
+
+/* 표 아래에 내용이 더 있으면 표를 줄이지 않고 전체를 스크롤한다. */
+.scroll {
+  overflow-y: auto;
+}
+
+.scroll > section {
+  flex-shrink: 0;
+  max-height: none;
+}

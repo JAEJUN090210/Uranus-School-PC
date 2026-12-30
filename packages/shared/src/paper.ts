@@ -1,3 +1,5 @@
+import type { Text } from "./week";
+
 export type Paper = "A4" | "A3";
 
 /** 가로로 놓은 종이의 크기(mm). */
@@ -16,6 +18,6 @@ export interface WeekSheet {
 export interface WeekCell {
   /** 이어지는 교시 수. */
   span: number;
-  /** 시간이 겹치는 수업이 있으면 여러 개다. */
-  lessons: { title: string; lines: string[] }[];
+  /** 시간이 겹치는 수업이 있으면 여러 개다. 하지 않는 수업이면 title이 비어 있다. */
+  lessons: Text[];
 }

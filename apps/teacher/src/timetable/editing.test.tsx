@@ -6,7 +6,7 @@ vi.mock("@tauri-apps/api/window", () => ({
   getCurrentWindow: () => ({ onCloseRequested: async () => () => {}, destroy: vi.fn() }),
 }));
 
-import { button, open, server, TERM } from "../masterData/testing";
+import { button, open, reject, server, TERM } from "../masterData/testing";
 import type { Detail, PlacedLesson, Timetable } from "./data";
 import { type Option, type Placement, targetOf } from "./moving";
 import { firstDate } from "./PublishDialog";
@@ -273,6 +273,72 @@ test("적용 시작일을 정해 공개하면 고칠 수 없고 복사해서 고
   }
   await user.click(button("복사해서 고치기"));
   expect(await screen.findByRole("heading", { name: "1차 초안 수정본" })).toBeTruthy();
+});
+
+test("공개하면 취소되는 보강과 교체를 보여주고, 다시 눌러야 공개한다", async () => {
+  const sent: unknown[] = [];
+  const side = (name: string, date: string) => ({
+    teacher: { id: name, name },
+    blockId: "b",
+    date,
+    period: 1,
+    length: 1,
+    classes: ["1-1"],
+    lesson: "과학",
+  });
+  const issues = [
+    {
+      substitution: {
+        ...side("이서연", "2027-03-08"),
+        id: "s1",
+        lesson: "국어",
+        substitute: { id: "k", name: "김민수" },
+        reason: null,
+      },
+      swap: null,
+    },
+    {
+      substitution: null,
+      swap: {
+        id: "w1",
+        requester: side("박지훈", "2027-03-09"),
+        peer: side("최유진", "2027-03-10"),
+      },
+    },
+  ];
+  const { state } = timetableServer(
+    {},
+    {
+      "POST /admin/timetables/x/publication": (body: {
+        effectiveFrom: string;
+        cancelChanges: boolean;
+      }) => {
+        sent.push(body);
+        if (!body.cancelChanges) return reject("CHANGES_WILL_BE_CANCELLED", { issues })();
+        state.timetable = { ...TIMETABLE, effectiveFrom: body.effectiveFrom };
+        return state.timetable;
+      },
+    },
+  );
+  const user = await openTimetable();
+  await user.click(button("공개하기"));
+  const dialog = within(await screen.findByRole("dialog"));
+  fireEvent.change(dialog.getByLabelText("적용 시작일"), { target: { value: "2027-03-02" } });
+  await user.click(dialog.getByRole("button", { name: "공개하기" }));
+  expect(await dialog.findByText("보강과 교체 2건이 함께 취소돼요.")).toBeTruthy();
+  expect(dialog.getByText(/3월 8일 월 1교시 1-1 국어 \(이서연 → 김민수\)/)).toBeTruthy();
+  expect(dialog.getByText(/박지훈\) ↔ 3월 10일 수 1교시 과학 \(최유진\)/)).toBeTruthy();
+
+  // 날짜를 바꾸면 취소될 내용이 달라지므로 다시 확인한다.
+  fireEvent.change(dialog.getByLabelText("적용 시작일"), { target: { value: "2027-03-03" } });
+  await user.click(dialog.getByRole("button", { name: "공개하기" }));
+  await user.click(await dialog.findByRole("button", { name: "취소하고 공개하기" }));
+  expect(await screen.findByText("3월 3일부터 공개")).toBeTruthy();
+  expect(sent).toEqual([
+    { effectiveFrom: "2027-03-02", cancelChanges: false },
+    { effectiveFrom: "2027-03-03", cancelChanges: false },
+    { effectiveFrom: "2027-03-03", cancelChanges: true },
+  ]);
 });
 
 test("꼭 고칠 곳이 있으면 공개할 수 없다", async () => {

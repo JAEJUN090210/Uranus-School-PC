@@ -1,6 +1,16 @@
 import { ChipTabs } from "@seed-design/react";
+import { ChangeBadge } from "@uranus/shared/components/WeekTable";
 import { DAYS } from "@uranus/shared/days";
-import { dateOf, emptyReason, periodNow, textOf, type Week } from "@uranus/shared/week";
+import {
+  changeOf,
+  covers,
+  dateOf,
+  emptyReason,
+  periodNow,
+  textOf,
+  vacancies,
+  type Week,
+} from "@uranus/shared/week";
 import { useState } from "react";
 import styles from "./DayList.module.css";
 
@@ -16,12 +26,11 @@ export function DayList({ week, now }: { week: Week; now: Date }) {
   if (!day) return null;
   const reason = emptyReason(day);
   const current = periodNow(day, now);
+  const vacant = vacancies(day, "class");
   // 이어서 하는 수업은 첫 교시에 한 번만 적는다.
   const rows = day.periods.flatMap((times, index) => {
     const period = index + 1;
-    const lesson = day.lessons.find(
-      (item) => item.period <= period && period < item.period + item.length,
-    );
+    const lesson = day.lessons.find((item) => covers(item, period));
     if (lesson && lesson.period !== period) return [];
     const length = lesson?.length ?? 1;
     return [
@@ -61,6 +70,8 @@ export function DayList({ week, now }: { week: Week; now: Date }) {
         <ol className={styles.list}>
           {rows.map(({ period, length, lesson, time, active }) => {
             const text = lesson && textOf(lesson, "class");
+            const change = lesson && changeOf(day, lesson, "class");
+            const gone = vacant.find((item) => covers(item.lesson, period));
             return (
               <li key={period} data-now={active ? "" : undefined}>
                 <span className={styles.time}>
@@ -72,11 +83,22 @@ export function DayList({ week, now }: { week: Week; now: Date }) {
                 <span className={styles.lesson}>
                   {text ? (
                     <>
-                      <strong className="t5Bold">{text.title}</strong>
+                      <span className={styles.name}>
+                        <strong className="t5Bold">{text.title}</strong>
+                        {change && <ChangeBadge label={change.label} />}
+                      </span>
                       <span className="t4Regular">{text.lines.join(" · ")}</span>
+                      {change?.note && <span className="t3Regular muted">{change.note}</span>}
                     </>
                   ) : (
-                    <span className="t5Regular muted">수업 없음</span>
+                    <>
+                      <span className="t5Regular muted">수업 없음</span>
+                      {gone && (
+                        <span className="t3Regular muted">
+                          {gone.title} {gone.note}
+                        </span>
+                      )}
+                    </>
                   )}
                 </span>
                 {active && <span className={`t3Bold ${styles.now}`}>지금</span>}

@@ -34,6 +34,8 @@ export function WeekView(props: {
   tools?: ReactNode;
   /** 고를 수 있는 시간표가 없을 때의 안내. */
   empty?: ReactNode;
+  /** 표 아래에 그 주에 맞춰 보여줄 내용. */
+  below?: (monday: string) => ReactNode;
 }) {
   const { heading, name, view, query, empty } = props;
   const { me, reconnect } = useSession();
@@ -90,7 +92,7 @@ export function WeekView(props: {
           </div>
         </div>
       </header>
-      <div className={master.content}>
+      <div className={`${master.content} ${props.below ? styles.scroll : ""}`}>
         {disconnected && (
           <Disconnected
             at={week.data ? week.dataUpdatedAt : undefined}
@@ -123,6 +125,7 @@ export function WeekView(props: {
             </>
           )}
         </section>
+        {props.below?.(monday)}
       </div>
       {printable && week.data && (
         <Paper paper="A4">

@@ -28,7 +28,10 @@ const WEEK = {
     lessons: [],
   })),
 };
-const respond = ({ path }: { path: string }) => (path === "/auth/me" ? ME : WEEK);
+const respond = ({ path }: { path: string }) => {
+  if (path.startsWith("/teacher/substitutions")) return [];
+  return path === "/auth/me" ? ME : WEEK;
+};
 
 /** 명령마다 정한 응답을 준다. 정하지 않은 명령을 부르면 실패한다. */
 function backend(commands: Record<string, (args: never) => unknown>) {

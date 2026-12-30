@@ -9,6 +9,7 @@ vi.mock("@tauri-apps/api/window", () => ({
 
 import { invoke } from "@tauri-apps/api/core";
 import {
+  changeOf,
   currentMonday,
   type Day,
   emptyReason,
@@ -18,6 +19,7 @@ import {
   receivedAt,
   sheetOf,
   textOf,
+  vacancies,
   weekLabel,
 } from "@uranus/shared/week";
 import type { Me } from "../api";
@@ -75,11 +77,16 @@ const weekFrom = (monday: string, first: Partial<Day> = {}): { days: Day[] } => 
   }),
 });
 
+/** 그 주의 내 보강. */
+let substitutions: unknown[] = [];
+
 /** 경로에 맞는 응답을 준다. */
 function serve(respond: (url: URL) => unknown) {
   vi.mocked(invoke).mockImplementation(async (_command, args) => {
     const url = new URL((args as { path: string }).path, "http://server");
-    return url.pathname === "/teacher/directory" ? DIRECTORY : respond(url);
+    if (url.pathname === "/teacher/directory") return DIRECTORY;
+    if (url.pathname === "/teacher/substitutions") return substitutions;
+    return respond(url);
   });
 }
 const paths = () => vi.mocked(invoke).mock.calls.map(([, args]) => (args as { path: string }).path);
@@ -94,6 +101,7 @@ const show = (me: Me = ME) => {
 };
 
 beforeEach(() => {
+  substitutions = [];
   localStorage.clear();
   vi.mocked(invoke).mockReset();
   vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -216,7 +224,7 @@ test("관리자에게는 학교 시간표가, 교사로 연결된 관리자에�
   const menus = within(screen.getByRole("navigation"))
     .getAllByRole("button")
     .map((item) => item.textContent);
-  expect(menus.slice(0, 3)).toEqual(["내 시간표", "학교 시간표", "시간표 편성"]);
+  expect(menus.slice(0, 4)).toEqual(["내 시간표", "학교 시간표", "보강", "시간표 편성"]);
 });
 
 test("주말에는 다음 주를 보여주고 달이 바뀌는 주를 알맞게 적는다", () => {
@@ -279,4 +287,90 @@ test("인쇄할 표를 만들고 받은 시각을 적는다", () => {
   const now = new Date("2027-03-08T15:00:00");
   expect(receivedAt(new Date("2027-03-08T09:05:00").getTime(), now)).toBe("오전 9:05");
   expect(receivedAt(new Date("2027-03-07T18:30:00").getTime(), now)).toBe("3월 7일 오후 6:30");
+});
+
+const changed = (part: Partial<Lesson>, original: string[] | null = null) =>
+  lesson({
+    ...part,
+    sections: [
+      {
+        subjectId: "s",
+        subject: "과학",
+        shortName: "과",
+        room: "과학실",
+        teachers: ["김민수"],
+        originalTeachers: original,
+      },
+    ],
+  });
+
+test("그 날만 바뀐 수업과 옮겨 가서 빈 자리를 알려준다", async () => {
+  substitutions = [
+    {
+      id: "s1",
+      blockId: "b1",
+      date: "2027-03-08",
+      period: 2,
+      length: 1,
+      classes: ["1-1"],
+      lesson: "국어",
+      teacher: { id: "t1", name: "이서연" },
+      substitute: { id: "t2", name: "김민수" },
+      reason: "출장",
+    },
+  ];
+  serve(() =>
+    weekFrom("2027-03-08", {
+      lessons: [changed({ id: "b2", movedFrom: { date: "2027-03-09", period: 1 } })],
+      removed: [
+        lesson({ period: 2 }),
+        lesson({ id: "b3", period: 3, movedTo: { date: "2027-04-02", period: 1 } }),
+      ],
+    }),
+  );
+  show();
+  const table = await screen.findByRole("region", { name: "이서연 선생님 시간표" });
+  expect(
+    await within(table).findByRole("article", {
+      name: "월요일 1교시 과학, 1-1, 과학실, 교체, 9일 1교시에서 옮김, 지금",
+    }),
+  ).toBeTruthy();
+  expect(within(table).getByText("이서연 보강")).toBeTruthy();
+  expect(within(table).getByText("4월 2일 1교시로 옮김")).toBeTruthy();
+  const mine = await screen.findByRole("region", { name: "이번 주 보강" });
+  expect(mine.textContent).toContain("3월 8일 월 2교시1-1 국어이서연 → 김민수출장");
+});
+
+test("학급 시간표에는 그 자리에 원래 있던 수업을, 보강에는 원래 교사를 적는다", () => {
+  const moved = changed({ movedFrom: { date: "2027-03-09", period: 1 } });
+  const today = day("2027-03-08", {
+    lessons: [moved],
+    removed: [lesson({ movedTo: { date: "2027-03-09", period: 1 } })],
+  });
+  expect(changeOf(today, moved, "class")).toEqual({ label: "교체", note: "원래 국어" });
+  expect(vacancies(today, "class"), "다른 수업이 있는 자리").toEqual([]);
+  expect(changeOf(today, lesson(), "class")).toBeUndefined();
+  expect(changeOf(today, changed({}, ["이서연"]), "class")).toEqual({
+    label: "보강",
+    note: "원래 이서연",
+  });
+  expect(changeOf(today, changed({}, []), "class"), "이름을 숨기는 학교").toEqual({
+    label: "보강",
+    note: "",
+  });
+  const both = changed({ movedFrom: { date: "2027-03-09", period: 1 } }, ["박지훈"]);
+  expect(changeOf(today, both, "class")?.label).toBe("교체·보강");
+});
+
+test("바뀐 내용을 종이에도 적고, 하지 않는 수업은 여러 교시여도 한 칸으로 둔다", () => {
+  const week = weekFrom("2027-03-08", {
+    lessons: [changed({}, ["이서연"])],
+    removed: [lesson({ period: 2, length: 2, movedTo: { date: "2027-03-10", period: 2 } })],
+  });
+  const rows = sheetOf(week, "class", "시간표").rows.map((row) => row.days[0]);
+  expect(rows).toEqual([
+    { span: 1, lessons: [{ title: "과학", lines: ["김민수 · 과학실", "보강 · 원래 이서연"] }] },
+    { span: 2, lessons: [{ title: "", lines: ["국어", "10일 2교시로 옮김"] }] },
+    null,
+  ]);
 });

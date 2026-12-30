@@ -36,6 +36,12 @@
   min-width: 0;
 }
 
+.name {
+  display: flex;
+  gap: var(--seed-dimension-x1_5);
+  align-items: center;
+}
+
 .now {
   flex-shrink: 0;
   color: var(--seed-color-fg-brand-contrast);

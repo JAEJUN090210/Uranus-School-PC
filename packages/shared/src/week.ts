@@ -9,6 +9,14 @@ export interface Day {
   publishedAt: string | null;
   periods: { startsAt: string; endsAt: string }[];
   lessons: Lesson[];
+  /** 원래 이 날이지만 하지 않는 수업. 교체로 옮겨 갔거나, 이 교사 대신 다른 교사가 맡았다. */
+  removed?: Lesson[];
+}
+
+/** 교체로 옮겨 온 때나 옮겨 간 때. */
+export interface Time {
+  date: string;
+  period: number;
 }
 
 /** 이동수업이면 name에 묶음 이름이 있고 sections가 여러 개일 수 있다. */
@@ -19,6 +27,8 @@ export interface Lesson {
   length: number;
   name: string | null;
   classes: string[];
+  movedFrom?: Time | null;
+  movedTo?: Time | null;
   sections: Section[];
 }
 
@@ -27,7 +37,10 @@ export interface Section {
   subject: string;
   shortName: string;
   room: string | null;
+  /** 그 날 실제로 수업하는 교사. */
   teachers: string[];
+  /** 보강이면 원래 담당 교사. 학생에게 이름을 숨기는 학교면 비어 있다. */
+  originalTeachers?: string[] | null;
 }
 
 export interface Week {
@@ -82,6 +95,68 @@ export function textOf(lesson: Lesson, view: View): Text {
   return { title: subjects, lines: lines.filter(Boolean) };
 }
 
+type Span = Pick<Lesson, "period" | "length">;
+
+export const covers = (lesson: Span, period: number) =>
+  lesson.period <= period && period < lesson.period + lesson.length;
+
+const overlaps = (a: Span, b: Span) =>
+  a.period < b.period + b.length && b.period < a.period + a.length;
+
+/** "9일 1교시". 달이 다르면 "4월 2일 1교시". */
+function timeLabel({ date, period }: Time, from: string): string {
+  const [, month, day] = date.split("-").map(Number);
+  const sameMonth = date.slice(0, 7) === from.slice(0, 7);
+  return `${sameMonth ? "" : `${month}월 `}${day}일 ${period}교시`;
+}
+
+export interface Change {
+  label: "보강" | "교체" | "교체·보강";
+  /** 바뀌기 전의 내용. 알려줄 것이 없으면 비어 있다. */
+  note: string;
+}
+
+/** 이 날만 바뀐 수업이면 무엇이 바뀌었는지. */
+export function changeOf(day: Day, lesson: Lesson, view: View): Change | undefined {
+  const substituted = lesson.sections.filter((section) => section.originalTeachers);
+  const notes: string[] = [];
+  if (lesson.movedFrom) {
+    // 학급에서는 그 자리에 있던 수업이, 교사와 교실에서는 언제 하던 수업인지가 궁금하다.
+    const before = day.removed?.find((item) => item.movedTo && overlaps(item, lesson));
+    notes.push(
+      view === "class" && before
+        ? `원래 ${textOf(before, view).title}`
+        : `${timeLabel(lesson.movedFrom, day.date)}에서 옮김`,
+    );
+  }
+  if (substituted.length > 0) {
+    const names = unique(substituted.flatMap((section) => section.originalTeachers ?? []));
+    // 과목을 고르지 않은 이동수업은 어느 과목이 바뀌었는지 알려준다.
+    if (lesson.sections.length > 1) notes.push(unique(substituted.map((item) => item.subject)));
+    else if (names) notes.push(`원래 ${names}`);
+  }
+  if (!lesson.movedFrom && substituted.length === 0) return undefined;
+  return {
+    label: !lesson.movedFrom ? "보강" : substituted.length > 0 ? "교체·보강" : "교체",
+    note: notes.join(", "),
+  };
+}
+
+/** 하지 않게 되어 비어 있는 자리. 그 자리에 다른 수업이 있으면 빠진다. */
+export function vacancies(day: Day, view: View): { lesson: Lesson; title: string; note: string }[] {
+  return (day.removed ?? [])
+    .filter((lesson) => !day.lessons.some((other) => overlaps(other, lesson)))
+    .map((lesson) => ({
+      lesson,
+      title: [textOf(lesson, view).title, view === "teacher" && lesson.classes.join(", ")]
+        .filter(Boolean)
+        .join(" "),
+      note: lesson.movedTo
+        ? `${timeLabel(lesson.movedTo, day.date)}로 옮김`
+        : `${unique(lesson.sections.flatMap((section) => section.teachers))} 보강`,
+    }));
+}
+
 /** 시간표가 없는 날의 이유. 시간표가 있으면 undefined이다. */
 export function emptyReason(day: Day): string | undefined {
   if (!day.inTerm) return "학기가 아니에요";
@@ -120,16 +195,32 @@ export function sheetOf(week: Week, view: View, title: string): WeekSheet {
         period,
         startsAt: times.startsAt.slice(0, 5),
         days: DAYS.map((_, order) => {
-          const lessons = week.days[order]?.lessons ?? [];
+          const today = week.days[order];
+          const lessons = today?.lessons ?? [];
           const starting = lessons.filter((lesson) => lesson.period === period);
           if (starting.length > 0) {
             return {
               span: Math.max(...starting.map((lesson) => lesson.length)),
-              lessons: starting.map((lesson) => textOf(lesson, view)),
+              lessons: starting.map((lesson) => {
+                const text = textOf(lesson, view);
+                const change = today && changeOf(today, lesson, view);
+                if (!change) return text;
+                // 줄이 늘어 종이를 넘지 않게 한 줄로 합친다.
+                const note = [change.label, change.note].filter(Boolean).join(" · ");
+                return { title: text.title, lines: [text.lines.join(" · "), note].filter(Boolean) };
+              }),
             };
           }
-          const continued = lessons.some(
-            (lesson) => lesson.period < period && period < lesson.period + lesson.length,
+          const vacant = today ? vacancies(today, view) : [];
+          const gone = vacant.find(({ lesson }) => lesson.period === period);
+          if (gone) {
+            return {
+              span: gone.lesson.length,
+              lessons: [{ title: "", lines: [gone.title, gone.note] }],
+            };
+          }
+          const continued = [...lessons, ...vacant.map(({ lesson }) => lesson)].some(
+            (lesson) => lesson.period < period && covers(lesson, period),
           );
           return continued ? null : { span: 1, lessons: [] };
         }),

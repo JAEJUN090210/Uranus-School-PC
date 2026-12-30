@@ -59,7 +59,7 @@ export function WeekSheetTable({ sheet, paper }: { sheet: WeekSheet; paper: Pape
                     {cell.lessons.map((lesson, index) => (
                       // biome-ignore lint/suspicious/noArrayIndexKey: 한 칸에 겹친 수업은 순서가 바뀌지 않는다.
                       <div key={index} className={styles.lesson}>
-                        <strong>{lesson.title}</strong>
+                        {lesson.title && <strong>{lesson.title}</strong>}
                         {lesson.lines.map((line) => (
                           <span key={line}>{line}</span>
                         ))}

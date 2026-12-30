@@ -4,6 +4,7 @@ import { FormField } from "@uranus/shared/components/FormField";
 import { useToast } from "@uranus/shared/components/Toast";
 import { type FormEvent, useState } from "react";
 import { request } from "../api";
+import { type Lost, LostChanges, lostChangesOf } from "../changes/LostChanges";
 import type { Term } from "../masterData/data";
 import { messageOf } from "../messages";
 import styles from "./Dialogs.module.css";
@@ -25,26 +26,32 @@ export function PublishDialog(props: { timetable: Timetable; term: Term; onClose
   const replaced = published.find((item) => item.effectiveFrom === date);
   const inTerm = date >= term.startsOn && date <= term.endsOn;
 
+  // 서버가 취소될 변경을 알려주면, 확인하고 다시 누를 때 함께 취소한다.
+  const [lost, setLost] = useState<Lost[]>([]);
+
   const publishing = useMutation({
     mutationFn: () =>
       request<Timetable>("POST", `/admin/timetables/${timetable.id}/publication`, {
         effectiveFrom: date,
+        cancelChanges: lost.length > 0,
       }),
     onSuccess: async () => {
       await queries.invalidateQueries();
       onClose();
       toast(`${timetable.name}, ${shortDate(date)}부터 적용돼요`);
     },
+    onError: (error) => setLost(lostChangesOf(error)),
   });
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (inTerm && !publishing.isPending) publishing.mutate();
   };
-  const error = publishing.error
-    ? messageOf(publishing.error)
-    : inTerm
-      ? undefined
-      : `${shortDate(term.startsOn)}부터 ${shortDate(term.endsOn)} 사이로 정해 주세요.`;
+  const error =
+    publishing.error && lost.length === 0
+      ? messageOf(publishing.error)
+      : inTerm
+        ? undefined
+        : `${shortDate(term.startsOn)}부터 ${shortDate(term.endsOn)} 사이로 정해 주세요.`;
 
   return (
     <Dialog.Root open onOpenChange={(open) => !open && !publishing.isPending && onClose()}>
@@ -68,6 +75,7 @@ export function PublishDialog(props: { timetable: Timetable; term: Term; onClose
                   value={date}
                   onValueChange={(next) => {
                     publishing.reset();
+                    setLost([]);
                     setDate(next);
                   }}
                   error={error}
@@ -77,6 +85,7 @@ export function PublishDialog(props: { timetable: Timetable; term: Term; onClose
                     같은 날부터 공개한 {replaced.name} 시간표는 초안으로 돌아가요.
                   </p>
                 )}
+                <LostChanges items={lost} />
               </Dialog.Body>
               <Dialog.Footer>
                 <ResponsivePair gap="x2">
@@ -87,7 +96,7 @@ export function PublishDialog(props: { timetable: Timetable; term: Term; onClose
                     disabled={publishing.isPending}
                     onClick={onClose}
                   >
-                    취소
+                    {lost.length > 0 ? "그대로 두기" : "취소"}
                   </ActionButton>
                   <ActionButton
                     type="submit"
@@ -96,7 +105,7 @@ export function PublishDialog(props: { timetable: Timetable; term: Term; onClose
                     loading={publishing.isPending}
                     disabled={!inTerm}
                   >
-                    공개하기
+                    {lost.length > 0 ? "취소하고 공개하기" : "공개하기"}
                   </ActionButton>
                 </ResponsivePair>
               </Dialog.Footer>
