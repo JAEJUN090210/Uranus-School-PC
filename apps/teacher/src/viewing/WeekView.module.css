@@ -1,0 +1,27 @@
+.buttons {
+  display: flex;
+  gap: var(--seed-dimension-x2);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--seed-dimension-x3) var(--seed-dimension-x5);
+  align-items: center;
+}
+
+.week {
+  display: flex;
+  gap: var(--seed-dimension-x3);
+  align-items: baseline;
+}
+
+.disconnected {
+  display: flex;
+  gap: var(--seed-dimension-x3);
+  align-items: center;
+}
+
+.disconnected > :first-child {
+  flex: 1;
+}

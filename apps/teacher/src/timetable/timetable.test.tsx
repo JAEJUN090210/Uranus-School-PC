@@ -106,7 +106,7 @@ const issue = (part: object) => ({
 
 const openMenu = async () => {
   const { user } = open();
-  await user.click(await screen.findByRole("button", { name: "시간표" }));
+  await user.click(await screen.findByRole("button", { name: "시간표 편성" }));
   return user;
 };
 
@@ -210,7 +210,7 @@ test("학급별, 교사별로 보고 문제를 누르면 그 시간표를 연다
   expect(within(own).getByRole("button", { name: "수요일 3교시 선택 A, 수학, 국어" })).toBeTruthy();
   expect(within(own).getByText("아직 놓지 못한 수업")).toBeTruthy();
 
-  await user.click(button("시간표"));
+  await user.click(button("시간표 편성"));
   await user.click(await screen.findByRole("button", { name: "1차 초안" }));
   await screen.findByRole("region", { name: "1-1 시간표" });
   await user.click(button("다음"));

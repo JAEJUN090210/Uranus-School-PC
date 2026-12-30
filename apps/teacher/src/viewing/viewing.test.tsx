@@ -1,0 +1,272 @@
+import { act, cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+
+vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
+vi.mock("@tauri-apps/api/window", () => ({
+  getCurrentWindow: () => ({ onCloseRequested: async () => () => {}, destroy: vi.fn() }),
+}));
+
+import { invoke } from "@tauri-apps/api/core";
+import type { Me } from "../api";
+import { Admin } from "../screens/Admin";
+import { Teacher } from "../screens/Teacher";
+import { SessionProvider } from "../session";
+import type { Day, Directory, Lesson } from "./data";
+import {
+  currentMonday,
+  emptyReason,
+  moveWeek,
+  periodNow,
+  receivedAt,
+  sheetOf,
+  textOf,
+  weekLabel,
+} from "./week";
+
+const ME: Me = {
+  id: "1",
+  loginId: "lee",
+  name: "이서연",
+  role: "TEACHER",
+  school: { id: "s", name: "시험고", code: "CODE2345" },
+};
+const DIRECTORY: Directory = {
+  teacherId: "t1",
+  classes: [
+    { grade: 1, number: 1 },
+    { grade: 1, number: 2 },
+  ],
+  teachers: [{ id: "t1", name: "이서연" }],
+  rooms: [{ id: "r1", name: "과학실" }],
+};
+const lesson = (part: Partial<Lesson> = {}): Lesson => ({
+  id: "b1",
+  lessonId: "l1",
+  period: 1,
+  length: 1,
+  name: null,
+  classes: ["1-1"],
+  sections: [{ subject: "국어", shortName: "국", room: "1-1 교실", teachers: ["이서연"] }],
+  ...part,
+});
+const PERIODS = [
+  { startsAt: "09:00", endsAt: "09:50" },
+  { startsAt: "10:00", endsAt: "10:50" },
+  { startsAt: "11:00", endsAt: "11:50" },
+];
+const day = (date: string, part: Partial<Day> = {}): Day => ({
+  date,
+  inTerm: true,
+  publishedAt: "2027-03-01T00:00:00Z",
+  periods: PERIODS,
+  lessons: [],
+  ...part,
+});
+const weekFrom = (monday: string, first: Partial<Day> = {}): { days: Day[] } => ({
+  days: [0, 1, 2, 3, 4].map((offset) => {
+    const date = new Date(`${monday}T12:00:00`);
+    date.setDate(date.getDate() + offset);
+    return day(date.toLocaleDateString("sv-SE"), offset === 0 ? first : {});
+  }),
+});
+
+/** 경로에 맞는 응답을 준다. */
+function serve(respond: (url: URL) => unknown) {
+  vi.mocked(invoke).mockImplementation(async (_command, args) => {
+    const url = new URL((args as { path: string }).path, "http://server");
+    return url.pathname === "/teacher/directory" ? DIRECTORY : respond(url);
+  });
+}
+const paths = () => vi.mocked(invoke).mock.calls.map(([, args]) => (args as { path: string }).path);
+
+const show = (me: Me = ME) => {
+  render(
+    <SessionProvider me={me} onExpired={() => {}}>
+      {me.role === "TEACHER" ? <Teacher onLogout={() => {}} /> : <Admin onLogout={() => {}} />}
+    </SessionProvider>,
+  );
+  return userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+};
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.mocked(invoke).mockReset();
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  // 월요일 1교시가 진행 중이다.
+  vi.setSystemTime(new Date("2027-03-08T09:10:00"));
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+test("로그인하면 이번 주 본인 시간표와 지금 교시를 보여주고 다른 주로 옮긴다", async () => {
+  serve((url) => weekFrom(url.searchParams.get("date") ?? "", { lessons: [lesson()] }));
+  const user = show();
+
+  const table = await screen.findByRole("region", { name: "이서연 선생님 시간표" });
+  expect(
+    await within(table).findByRole("article", { name: "월요일 1교시 국어, 1-1, 1-1 교실, 지금" }),
+  ).toBeTruthy();
+  expect(within(table).getByText("오늘")).toBeTruthy();
+  expect((screen.getByRole("button", { name: "이번 주" }) as HTMLButtonElement).disabled).toBe(
+    true,
+  );
+
+  await user.click(screen.getByRole("button", { name: "다음 주" }));
+  expect(await screen.findByRole("heading", { name: "3월 15일 ~ 19일" })).toBeTruthy();
+  expect(await within(table).findByRole("article")).toBeTruthy();
+  expect(within(table).queryByText("오늘")).toBeNull();
+  expect(paths()).toContain("/teacher/timetable?date=2027-03-15");
+  await user.click(screen.getByRole("button", { name: "이번 주" }));
+  expect(await screen.findByRole("heading", { name: "3월 8일 ~ 12일" })).toBeTruthy();
+});
+
+test("학교 시간표에서 고른 것을 다음에도 보여준다", async () => {
+  serve((url) => weekFrom(url.searchParams.get("date") ?? ""));
+  const user = show();
+  await user.click(await screen.findByRole("button", { name: "학교 시간표" }));
+  expect(await screen.findByRole("region", { name: "1학년 1반 시간표" })).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "다음" }));
+  expect(await screen.findByRole("region", { name: "1학년 2반 시간표" })).toBeTruthy();
+  expect(paths()).toContain("/teacher/timetable?grade=1&number=2&date=2027-03-08");
+
+  await user.click(screen.getByRole("radio", { name: "교실" }));
+  expect(await screen.findByRole("region", { name: "과학실 시간표" })).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "내 시간표" }));
+  await user.click(screen.getByRole("button", { name: "학교 시간표" }));
+  expect(await screen.findByRole("region", { name: "과학실 시간표" })).toBeTruthy();
+});
+
+test("5분마다 확인하고 바뀌면 알려준다", async () => {
+  let current = weekFrom("2027-03-08", { lessons: [lesson()] });
+  serve(() => current);
+  show();
+  await screen.findByRole("article");
+  await act(() => vi.advanceTimersByTimeAsync(5 * 60 * 1000));
+  expect(screen.queryByText("시간표가 바뀌었어요")).toBeNull();
+
+  current = weekFrom("2027-03-08", { lessons: [lesson({ period: 2 })] });
+  await act(() => vi.advanceTimersByTimeAsync(5 * 60 * 1000));
+  expect(await screen.findByText("시간표가 바뀌었어요")).toBeTruthy();
+  expect(screen.getByRole("article", { name: /^월요일 2교시 국어/ })).toBeTruthy();
+});
+
+test("쓰는 도중 끊기면 받은 시각과 함께 마지막 시간표를 보여주고, 연결되면 알림을 없앤다", async () => {
+  let online = true;
+  serve((url) =>
+    online
+      ? weekFrom(url.searchParams.get("date") ?? "", { lessons: [lesson()] })
+      : Promise.reject({ kind: "network" }),
+  );
+  const user = show();
+  await screen.findByRole("article");
+  online = false;
+  await act(() => vi.advanceTimersByTimeAsync(5 * 60 * 1000));
+  expect(await screen.findByText(/오전 9:10에 받은 시간표를 보여 드려요/)).toBeTruthy();
+  expect(screen.getByRole("article")).toBeTruthy();
+
+  await user.click(screen.getByRole("button", { name: "다음 주" }));
+  expect(await screen.findByText(/받아 둔 적이 없어서/)).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "이번 주" }));
+
+  online = true;
+  await act(() => vi.advanceTimersByTimeAsync(30 * 1000));
+  expect(screen.queryByText(/연결이 끊겨서/)).toBeNull();
+});
+
+test("학기가 아니거나 공개 전이면 이유를 알려준다", async () => {
+  serve((url) => ({
+    days: weekFrom(url.searchParams.get("date") ?? "").days.map((item) => ({
+      ...item,
+      inTerm: false,
+      publishedAt: null,
+      periods: [],
+    })),
+  }));
+  show();
+  expect(await screen.findByText("학기가 아니에요.")).toBeTruthy();
+  expect((screen.getByRole("button", { name: "인쇄" }) as HTMLButtonElement).disabled).toBe(true);
+});
+
+test("보고 있는 시간표를 인쇄한다", async () => {
+  const print = vi.spyOn(window, "print").mockImplementation(() => {});
+  serve((url) => weekFrom(url.searchParams.get("date") ?? "", { lessons: [lesson()] }));
+  const user = show();
+  await screen.findByRole("article");
+  await user.click(screen.getByRole("button", { name: "인쇄" }));
+  expect(print).toHaveBeenCalledOnce();
+  expect(document.title).toBe("이서연 선생님 시간표 3월 8일 ~ 12일");
+  window.dispatchEvent(new Event("afterprint"));
+});
+
+test("관리자에게는 학교 시간표가, 교사로 연결된 관리자에게는 내 시간표도 보인다", async () => {
+  vi.mocked(invoke).mockImplementation(async (_command, args) => {
+    const { path } = args as { path: string };
+    if (path === "/teacher/directory") return DIRECTORY;
+    return path.startsWith("/teacher/") ? weekFrom("2027-03-08") : [];
+  });
+  show({ ...ME, role: "SCHOOL_ADMIN" });
+  expect(await screen.findByRole("button", { name: "내 시간표" })).toBeTruthy();
+  const menus = within(screen.getByRole("navigation"))
+    .getAllByRole("button")
+    .map((item) => item.textContent);
+  expect(menus.slice(0, 3)).toEqual(["내 시간표", "학교 시간표", "시간표 편성"]);
+});
+
+test("주말에는 다음 주를 보여주고 달이 바뀌는 주를 알맞게 적는다", () => {
+  const monday = (date: string) => currentMonday(new Date(`${date}T10:00:00`));
+  expect(["2027-03-08", "2027-03-12", "2027-03-13", "2027-03-14"].map(monday)).toEqual([
+    "2027-03-08",
+    "2027-03-08",
+    "2027-03-15",
+    "2027-03-15",
+  ]);
+  expect(moveWeek("2027-12-27", 1)).toBe("2028-01-03");
+  expect(weekLabel("2027-03-08")).toBe("3월 8일 ~ 12일");
+  expect(weekLabel("2027-03-29")).toBe("3월 29일 ~ 4월 2일");
+});
+
+test("쉬는 시간에는 지금 교시가 없다", () => {
+  const at = (time: string) => periodNow(day("2027-03-08"), new Date(`2027-03-08T${time}`));
+  expect(["08:59:59", "09:00:00", "09:50:00", "10:30:00"].map(at)).toEqual([
+    undefined,
+    1,
+    undefined,
+    2,
+  ]);
+  expect(periodNow(day("2027-03-09"), new Date("2027-03-08T09:10:00"))).toBeUndefined();
+});
+
+test("보는 대상에 맞는 내용을 적는다", () => {
+  const moving = lesson({
+    name: "선택 A",
+    classes: ["2-1", "2-2"],
+    sections: [
+      { subject: "물리학", shortName: "물리", room: "과학실", teachers: ["한소희"] },
+      { subject: "경제", shortName: "경제", room: null, teachers: ["정다은"] },
+    ],
+  });
+  expect(textOf(moving, "class")).toEqual({ title: "선택 A", lines: ["물리학, 경제"] });
+  expect(textOf(lesson(), "class")).toEqual({ title: "국어", lines: ["이서연", "1-1 교실"] });
+  expect(textOf(lesson(), "room")).toEqual({ title: "국어", lines: ["1-1", "이서연"] });
+  expect(emptyReason(day("2027-03-08", { publishedAt: null }))).toBe("아직 공개된 시간표가 없어요");
+  expect(emptyReason(day("2027-03-08"))).toBeUndefined();
+});
+
+test("인쇄할 표를 만들고 받은 시각을 적는다", () => {
+  const sheet = sheetOf(
+    weekFrom("2027-03-08", { lessons: [lesson({ period: 2, length: 2 })] }),
+    "teacher",
+    "이서연 선생님 시간표",
+  );
+  expect(sheet.rows[1]?.days[0]).toEqual({
+    span: 2,
+    lessons: [{ title: "국어", lines: ["1-1", "1-1 교실"] }],
+  });
+  expect(sheet.rows[2]?.days[0], "이어지는 교시").toBeNull();
+  const now = new Date("2027-03-08T15:00:00");
+  expect(receivedAt(new Date("2027-03-08T09:05:00").getTime(), now)).toBe("오전 9:05");
+  expect(receivedAt(new Date("2027-03-07T18:30:00").getTime(), now)).toBe("3월 7일 오후 6:30");
+});
