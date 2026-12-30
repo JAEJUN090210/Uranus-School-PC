@@ -93,7 +93,7 @@ const openPrint = async (part: Partial<Timetable> = {}) => {
     },
   );
   const { user } = open();
-  await user.click(await screen.findByRole("button", { name: "시간표" }));
+  await user.click(await screen.findByRole("button", { name: "시간표 편성" }));
   await user.click(await screen.findByRole("button", { name: "1차 초안" }));
   await user.click(await screen.findByRole("button", { name: "인쇄" }));
   return { user, preview: within(await screen.findByRole("region", { name: "미리 보기" })) };

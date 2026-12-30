@@ -133,7 +133,7 @@ function timetableServer(part: Partial<Detail> = {}, overrides = {}) {
 
 const openTimetable = async () => {
   const { user } = open();
-  await user.click(await screen.findByRole("button", { name: "시간표" }));
+  await user.click(await screen.findByRole("button", { name: "시간표 편성" }));
   await user.click(await screen.findByRole("button", { name: "1차 초안" }));
   await screen.findByRole("region", { name: "1-1 시간표" });
   return user;
@@ -181,7 +181,8 @@ test("끌어서 놓고, Esc를 누르면 고른 수업을 놓아준다", async (
   fireEvent.dragStart(await cell(/^월요일 1교시 국어/), { dataTransfer });
   expect(setDragImage.mock.calls[0]?.[0].textContent, "칸을 가리지 않게 이름만 끈다").toBe("국어");
   // 지금 놓으면 어떻게 되는지 미리 보여준다.
-  fireEvent.dragOver(await cell(/^화요일 1교시 수학/), { dataTransfer });
+  // 고르기가 끝나 놓을 수 있는 자리가 표시된 뒤에 움직인다.
+  fireEvent.dragOver(await cell(/^화요일 1교시 수학.*맞바꾸기$/), { dataTransfer });
   expect(await screen.findByText("화요일 1교시에 놓기")).toBeTruthy();
   expect(screen.getByText("이 자리로 옮겨져요").previousSibling?.textContent).toBe("수학");
   const target = await cell(/^목요일 1교시 빈 시간/);

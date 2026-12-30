@@ -200,7 +200,7 @@ test("설정을 바꾸고 저장하기를 눌러야 저장한다", async () => {
   await user.click(screen.getByRole("radio", { name: "상대 교사만" }));
   expect(screen.getByText(/수락하면 바로 시간표에 반영되고/)).toBeTruthy();
 
-  await user.click(button("시간표"));
+  await user.click(button("시간표 편성"));
   await user.click(await screen.findByRole("button", { name: "계속 입력하기" }));
   expect(saved).toBeUndefined();
   await user.click(button("저장하기"));

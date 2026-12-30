@@ -1,20 +1,23 @@
 import { ActionButton, ProgressCircle } from "@seed-design/react";
 import { useCallback, useEffect, useState } from "react";
-import { getMe, logout, type Me, restore, type Session } from "./api";
+import { type ApiError, getMe, logout, type Me, restore, type Session } from "./api";
 import { isSessionExpired, messageOf } from "./messages";
 import { schoolCode } from "./schoolCode";
 import { Admin } from "./screens/Admin";
 import { ChangePassword } from "./screens/ChangePassword";
-import { Home } from "./screens/Home";
 import { Login } from "./screens/Login";
+import { Teacher } from "./screens/Teacher";
 import { SessionProvider } from "./session";
+import { saved } from "./viewing/saved";
 
 type View =
   | { name: "loading" }
   | { name: "offline"; message: string }
   | { name: "login"; notice?: string }
   | { name: "changePassword" }
-  | { name: "home"; me: Me };
+  | { name: "home"; me: Me }
+  /** 연결이 끊긴 채로 켰을 때. 저장해 둔 시간표만 보여준다. */
+  | { name: "saved"; me: Me };
 
 export function App() {
   const [view, setView] = useState<View>({ name: "loading" });
@@ -25,27 +28,35 @@ export function App() {
     const me = await getMe();
     // 학교 코드가 다시 발급됐으면 새 코드로 바꿔 둔다.
     schoolCode.save(me.school.code);
+    saved.saveMe(me);
     setView({ name: "home", me });
   }, []);
 
   const fail = useCallback((reason: unknown) => {
     const message = messageOf(reason);
-    setView(
-      isSessionExpired(reason) ? { name: "login", notice: message } : { name: "offline", message },
-    );
+    if (isSessionExpired(reason)) {
+      saved.clear();
+      return setView({ name: "login", notice: message });
+    }
+    const me = (reason as ApiError).kind === "network" ? saved.loadMe() : undefined;
+    setView(me ? { name: "saved", me } : { name: "offline", message });
   }, []);
 
   /** 저장된 로그인을 이어 간다. 연결이 끊겨 있으면 로그인을 지우지 않고 다시 시도하게 한다. */
-  const start = useCallback(async () => {
-    setView({ name: "loading" });
+  const resume = useCallback(async () => {
     try {
       const session = await restore();
-      if (session) await enter(session);
-      else setView({ name: "login" });
+      if (session) return await enter(session);
+      saved.clear();
+      setView({ name: "login" });
     } catch (reason) {
       fail(reason);
     }
   }, [enter, fail]);
+  const start = useCallback(() => {
+    setView({ name: "loading" });
+    return resume();
+  }, [resume]);
 
   useEffect(() => {
     start();
@@ -53,6 +64,7 @@ export function App() {
 
   const leave = async () => {
     setView({ name: "loading" });
+    saved.clear();
     await logout();
     setView({ name: "login" });
   };
@@ -89,8 +101,14 @@ export function App() {
           {view.me.role === "SCHOOL_ADMIN" ? (
             <Admin onLogout={leave} />
           ) : (
-            <Home me={view.me} onLogout={leave} />
+            <Teacher onLogout={leave} />
           )}
+        </SessionProvider>
+      );
+    case "saved":
+      return (
+        <SessionProvider key="saved" me={view.me} reconnect={resume} onExpired={fail}>
+          <Teacher onLogout={leave} />
         </SessionProvider>
       );
   }

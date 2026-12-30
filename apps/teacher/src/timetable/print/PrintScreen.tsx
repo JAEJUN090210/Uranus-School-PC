@@ -1,6 +1,5 @@
 import { ActionButton, Checkbox, Chip } from "@seed-design/react";
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { CheckField } from "../../components/CheckField";
 import { SelectField } from "../../components/SelectField";
 import { type Term, termName, useSchedule } from "../../masterData/data";
@@ -14,13 +13,14 @@ import { type Detail, shortDate } from "../data";
 import { targetsOf } from "../grid";
 import type { Shown } from "../TimetableScreen";
 import screen from "../TimetableScreen.module.css";
+import { Paper, printPaper } from "./Paper";
 import styles from "./PrintScreen.module.css";
 import { SheetView } from "./SheetView";
 import {
   classSheets,
   type Kind,
   PAPERS,
-  type Paper,
+  type Paper as PaperSize,
   type Sheet,
   teacherSheets,
   weekSheets,
@@ -52,7 +52,7 @@ export function PrintScreen(props: {
     const first = shown.picked ?? targetsOf(lessons, shown.view, names)[0]?.value;
     return first ? [first] : [];
   });
-  const [allPaper, setAllPaper] = useState<Paper>("A4");
+  const [allPaper, setAllPaper] = useState<PaperSize>("A4");
   const [withTeacher, setWithTeacher] = useState(true);
 
   const single = kind === "class" || kind === "teacher" || kind === "room";
@@ -81,14 +81,6 @@ export function PrintScreen(props: {
       }
     />
   ));
-
-  const print = () => {
-    // PDF로 저장할 때 파일 이름이 된다.
-    const title = document.title;
-    document.title = `${timetable.name} ${KINDS[kind]}`;
-    window.addEventListener("afterprint", () => (document.title = title), { once: true });
-    window.print();
-  };
 
   return (
     <>
@@ -147,7 +139,7 @@ export function PrintScreen(props: {
                     { value: "A4", label: "A4 가로" },
                     { value: "A3", label: "A3 가로" },
                   ]}
-                  onValueChange={(next) => setAllPaper(next as Paper)}
+                  onValueChange={(next) => setAllPaper(next as PaperSize)}
                 />
               )}
               {(kind === "class" || kind === "room" || kind === "allClasses") && (
@@ -167,7 +159,7 @@ export function PrintScreen(props: {
                   variant="brandSolid"
                   size="medium"
                   disabled={sheets.length === 0}
-                  onClick={print}
+                  onClick={() => printPaper(`${timetable.name} ${KINDS[kind]}`)}
                 >
                   {sheets.length > 0 ? `${sheets.length}장 인쇄하기` : "인쇄하기"}
                 </ActionButton>
@@ -176,19 +168,13 @@ export function PrintScreen(props: {
           </section>
         </div>
       </div>
-      {createPortal(
-        <div data-print="" className={styles.paper} aria-hidden="true">
-          <style>{`@page { size: ${PAPERS[paper].width}mm ${PAPERS[paper].height}mm; margin: 0; }`}</style>
-          {pages}
-        </div>,
-        document.body,
-      )}
+      <Paper paper={paper}>{pages}</Paper>
     </>
   );
 }
 
 /** 종이를 화면 너비에 맞게 줄여서 보여준다. */
-function Preview({ paper, children }: { paper: Paper; children: React.ReactNode }) {
+function Preview({ paper, children }: { paper: PaperSize; children: React.ReactNode }) {
   const area = useRef<HTMLElement>(null);
   const [width, setWidth] = useState(0);
   useEffect(() => {

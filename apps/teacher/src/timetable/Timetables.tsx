@@ -6,7 +6,7 @@ import { useCurrentTerm } from "../masterData/term";
 import { TimetableList } from "./TimetableList";
 import { TimetableScreen } from "./TimetableScreen";
 
-/** 시간표 메뉴. 목록에서 고르면 그 시간표를 연다. onFix는 기초 자료의 고칠 곳을 연다. */
+/** 시간표 편성 메뉴. 목록에서 고르면 그 시간표를 연다. onFix는 기초 자료의 고칠 곳을 연다. */
 export function Timetables({ onFix }: { onFix: () => void }) {
   const { terms, term } = useCurrentTerm();
   const [opened, setOpened] = useState<string>();
@@ -27,7 +27,7 @@ export function Timetables({ onFix }: { onFix: () => void }) {
     <>
       <header className={styles.header}>
         <div className={styles.title}>
-          <h1 className="screenTitle">시간표</h1>
+          <h1 className="screenTitle">시간표 편성</h1>
           <div className={styles.term}>
             <TermPicker />
           </div>
