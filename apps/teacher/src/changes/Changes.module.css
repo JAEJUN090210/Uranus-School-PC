@@ -68,3 +68,19 @@
 .details dd {
   margin: 0;
 }
+
+.heading {
+  display: flex;
+  gap: var(--seed-dimension-x3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pair {
+  display: contents;
+}
+
+/* 교사와 과목 아래에 날짜와 교시를 적는다. */
+.side > span {
+  display: block;
+}

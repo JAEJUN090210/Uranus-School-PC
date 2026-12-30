@@ -20,6 +20,9 @@
 }
 
 .item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: 11px var(--seed-dimension-x3);
   border: 0;
   border-radius: var(--seed-radius-r2_5);
@@ -37,6 +40,16 @@
 .item:focus-visible {
   outline: 2px solid var(--seed-color-stroke-focus-ring);
   outline-offset: 2px;
+}
+
+.count {
+  min-width: 20px;
+  box-sizing: border-box;
+  padding: 0 var(--seed-dimension-x1_5);
+  border-radius: var(--seed-radius-full);
+  color: var(--seed-color-bg-layer-default);
+  background: var(--seed-color-bg-neutral-inverted);
+  text-align: center;
 }
 
 .account {

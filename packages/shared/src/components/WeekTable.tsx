@@ -4,8 +4,10 @@ import styles from "../grid.module.css";
 import {
   changeOf,
   covers,
+  type Day,
   dateOf,
   emptyReason,
+  type Lesson,
   longestPeriods,
   periodNow,
   textOf,
@@ -24,8 +26,25 @@ export function ChangeBadge({ label }: { label: string }) {
   );
 }
 
+/** 칸에 더할 표시와 눌렀을 때 할 일. */
+export interface Mark {
+  /** good은 고를 수 있는 칸, none은 고를 수 없어 흐린 칸이다. */
+  tone?: "good" | "none";
+  note?: string;
+  picked?: boolean;
+  onPick?: () => void;
+  /** 버튼이 하는 일. 예: "교체 요청하기" */
+  action?: string;
+}
+
 /** 월요일부터 금요일까지의 표. 오늘과 진행 중인 교시를 표시한다. */
-export function WeekTable({ week, view, now }: { week: Week; view: View; now: Date }) {
+export function WeekTable(props: {
+  week: Week;
+  view: View;
+  now: Date;
+  markOf?: (day: Day, lesson: Lesson) => Mark | undefined;
+}) {
+  const { week, view, now } = props;
   const periods = longestPeriods(week);
   const today = dateOf(now);
   return (
@@ -106,11 +125,14 @@ export function WeekTable({ week, view, now }: { week: Week; view: View; now: Da
             ...day.lessons.map((lesson) => {
               const change = changeOf(day, lesson, view);
               const { title, lines } = textOf(lesson, view);
+              const mark = props.markOf?.(day, lesson);
               const active = current !== undefined && covers(lesson, current);
               return (
                 <article
                   key={`${day.date}-${lesson.id}-${lesson.movedFrom?.date ?? ""}`}
                   className={`${styles.cell} ${own.cell}`}
+                  data-target={mark?.tone}
+                  data-picked={mark?.picked ? "" : undefined}
                   data-now={active ? "" : undefined}
                   style={{
                     gridColumn: index + 2,
@@ -121,20 +143,32 @@ export function WeekTable({ week, view, now }: { week: Week; view: View; now: Da
                     ...lines,
                     change?.label,
                     change?.note,
+                    mark?.note,
                     active && "지금",
                   ]
                     .filter(Boolean)
                     .join(", ")}
-                  title={[title, ...lines, change?.label, change?.note].filter(Boolean).join("\n")}
+                  title={[title, ...lines, change?.label, change?.note, mark?.note]
+                    .filter(Boolean)
+                    .join("\n")}
                 >
+                  {mark?.onPick && (
+                    <button
+                      type="button"
+                      className={own.pick}
+                      aria-label={`${DAYS[index]}요일 ${lesson.period}교시 ${title} ${mark.action}`}
+                      aria-pressed={mark.picked}
+                      onClick={mark.onPick}
+                    />
+                  )}
                   <div className={styles.name}>
                     <span className="t5Bold">{title}</span>
                     {change && <ChangeBadge label={change.label} />}
                   </div>
                   <span className="t3Regular">{lines.join(" · ")}</span>
-                  {(active || change?.note) && (
+                  {(active || mark?.note || change?.note) && (
                     <span className="t2Bold">
-                      {[active && "지금", change?.note].filter(Boolean).join(" · ")}
+                      {[active && "지금", mark?.note, change?.note].filter(Boolean).join(" · ")}
                     </span>
                   )}
                 </article>
