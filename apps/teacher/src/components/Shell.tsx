@@ -5,7 +5,7 @@ import { useMe } from "../session";
 import styles from "./Shell.module.css";
 import { useGuard } from "./UnsavedGuard";
 
-/** 메뉴, 이름, 이름 옆에 적을 수와 그 뜻. 예: ["swap", "수업 교체", 2, "답할 요청"] */
+/** 메뉴, 이름, 이름 옆에 적을 수와 그 뜻. 예: ["swap", "교체·신청", 2, "답할 요청"] */
 export type MenuItem<Menu> = [Menu, string, number?, string?];
 
 /** 왼쪽 메뉴와 오른쪽 화면으로 나눈 틀. */
@@ -56,7 +56,7 @@ export function Shell<Menu extends string>(props: {
         </button>
         {setting && (
           <NewsSettingsDialog
-            kinds={[["timetable", "시간표 변경과 수업 교체 알림 받기"]]}
+            kinds={[["timetable", "시간표 변경과 교체·신청 알림 받기"]]}
             onClose={() => setSetting(false)}
           />
         )}

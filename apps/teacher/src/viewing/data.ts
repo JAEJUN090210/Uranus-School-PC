@@ -11,6 +11,8 @@ export interface Directory {
   classes: { grade: number; number: number }[];
   teachers: { id: string; name: string }[];
   rooms: { id: string; name: string }[];
+  /** 보강을 신청할 때 고를 과목. 예전에 저장해 둔 자료에는 없다. */
+  subjects?: { id: string; name: string }[];
 }
 
 /** 마지막으로 받은 자료를 저장해 두고, 연결이 끊긴 채로 켰을 때도 보여준다. */

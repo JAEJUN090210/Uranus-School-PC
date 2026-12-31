@@ -5,7 +5,7 @@ import { useToast } from "@uranus/shared/components/Toast";
 import { useState } from "react";
 import { openLink } from "../api";
 import changes from "../changes/Changes.module.css";
-import { NoteDialog } from "../changes/SwapList";
+import { NoteDialog } from "../changes/RequestList";
 import shared from "../masterData/RecordScreen.module.css";
 import { messageOf } from "../messages";
 import { KeyStatus } from "./ApiKeyList";

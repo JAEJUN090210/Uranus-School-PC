@@ -1,7 +1,7 @@
 import { ToastProvider } from "@uranus/shared/components/Toast";
 import { useState } from "react";
-import { Swaps } from "../changes/SwapList";
-import { useAwaiting } from "../changes/swaps";
+import { Requests } from "../changes/RequestList";
+import { useAwaiting } from "../changes/requests";
 import { type MenuItem, Shell } from "../components/Shell";
 import { UnsavedGuard } from "../components/UnsavedGuard";
 import { NewsWatcher } from "../news/NewsWatcher";
@@ -32,7 +32,7 @@ export function Teacher({ onLogout }: { onLogout: () => void }) {
     ...(admin ? [] : [["mine", "내 시간표"] as [Menu, string]]),
     ["school", "학교 시간표"],
     // 연결이 끊긴 채로 켰을 때는 저장해 둔 시간표와 공지만 볼 수 있다.
-    ...(reconnect ? [] : [["swap", "수업 교체", awaiting, "답할 요청"] as MenuItem<Menu>]),
+    ...(reconnect ? [] : [["swap", "교체·신청", awaiting, "답할 요청"] as MenuItem<Menu>]),
     ["notice", "공지", unread, "읽지 않은 공지"],
   ];
   return (
@@ -47,7 +47,7 @@ export function Teacher({ onLogout }: { onLogout: () => void }) {
         <Shell menus={menus} current={menu} onOpen={open} onLogout={onLogout}>
           {menu === "mine" && <MyTimetable key={start.visit} start={start.week} />}
           {menu === "school" && <SchoolTimetable key={start.visit} start={start.week} />}
-          {menu === "swap" && <Swaps />}
+          {menu === "swap" && <Requests />}
           {menu === "notice" && <Notices />}
         </Shell>
       </UnsavedGuard>

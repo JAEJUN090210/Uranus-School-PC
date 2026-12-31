@@ -13,8 +13,8 @@ import { useMe } from "../session";
 import dialogs from "../timetable/Dialogs.module.css";
 import { useDirectory } from "../viewing/data";
 import styles from "./Changes.module.css";
-import { placeOf, type Side } from "./data";
-import { isPending, type Status, type Swap, useAllSwaps, useMySwaps } from "./swaps";
+import { type Item, useAllItems, useMyItems } from "./requests";
+import { isPending, type Status } from "./swaps";
 
 const STATUS: Record<
   Status,
@@ -29,61 +29,43 @@ const STATUS: Record<
   EXPIRED: { label: "기한 지남", tone: "neutral" },
 };
 
-/** 받은 요청과 보낸 요청. 관리자에게는 승인할 요청과 학교의 모든 교체도 보여준다. */
-export function Swaps() {
+const SECTIONS = {
+  approving: { title: "승인할 요청", empty: "승인할 요청이 없어요." },
+  received: { title: "받은 요청", empty: "받은 요청이 없어요." },
+  sent: {
+    title: "보낸 요청",
+    empty: "내 시간표에서 수업이나 빈칸을 누르면 교체, 대강, 보강을 신청할 수 있어요.",
+  },
+  others: { title: "학교의 다른 요청", empty: "최근 4주 동안 다른 요청이 없어요." },
+};
+
+/** 교체, 대강, 보강의 요청. 관리자에게는 승인할 요청과 학교의 모든 요청도 보여준다. */
+export function Requests() {
   const admin = useMe().role === "SCHOOL_ADMIN";
   const teacherId = useDirectory().data?.teacherId;
-  const mine = useMySwaps();
-  const all = useAllSwaps();
+  const mine = useMyItems();
+  const all = useAllItems();
   const [picked, setPicked] = useState<string>();
 
   const own = mine.data ?? [];
   const every = all.data ?? [];
-  const selected = [...own, ...every].find((swap) => swap.id === picked);
+  const selected = [...own, ...every].find((item) => item.id === picked);
   const error = mine.error ?? all.error;
   const loaded = mine.data && (!admin || all.data);
 
-  const sections: [string, string, Swap[]][] = [
-    ...(admin
-      ? [
-          [
-            "승인할 요청",
-            "승인할 요청이 없어요.",
-            every.filter((swap) => swap.status === "ADMIN_PENDING"),
-          ] as [string, string, Swap[]],
-        ]
-      : []),
+  const lists: [keyof typeof SECTIONS, Item[], boolean][] = [
+    ["approving", every.filter((item) => item.status === "ADMIN_PENDING"), admin],
     // 수업을 맡지 않은 관리자는 자신의 요청이 없다.
-    ...(teacherId
-      ? ([
-          [
-            "받은 요청",
-            "받은 요청이 없어요.",
-            own.filter((swap) => swap.peer.teacher.id === teacherId),
-          ],
-          [
-            "보낸 요청",
-            "내 시간표에서 수업을 누르면 교체를 요청할 수 있어요.",
-            own.filter((swap) => swap.requester.teacher.id === teacherId),
-          ],
-        ] as [string, string, Swap[]][])
-      : []),
-    ...(admin
-      ? [
-          [
-            "학교의 다른 교체",
-            "최근 4주 동안 교체가 없어요.",
-            every.filter((swap) => swap.status !== "ADMIN_PENDING"),
-          ] as [string, string, Swap[]],
-        ]
-      : []),
+    ["received", own.filter((item) => item.peer?.id === teacherId), Boolean(teacherId)],
+    ["sent", own.filter((item) => item.requester.id === teacherId), Boolean(teacherId)],
+    ["others", every.filter((item) => item.status !== "ADMIN_PENDING"), admin],
   ];
 
   return (
     <>
       <header className={master.header}>
         <div className={master.title}>
-          <h1 className="screenTitle">수업 교체</h1>
+          <h1 className="screenTitle">교체·신청</h1>
         </div>
       </header>
       <div className={master.content}>
@@ -91,23 +73,30 @@ export function Swaps() {
         <div className={shared.layout}>
           <div className={styles.lists}>
             {loaded &&
-              sections.map(([title, empty, items]) => (
-                <section key={title} className={shared.card} aria-label={title}>
-                  <h2 className="t6Bold">{title}</h2>
-                  {items.length === 0 ? (
-                    <p className="t4Regular muted">{empty}</p>
-                  ) : (
-                    <SwapTable items={items} picked={picked} onPick={setPicked} />
-                  )}
-                </section>
-              ))}
+              lists
+                .filter(([, , shown]) => shown)
+                .map(([name, items]) => (
+                  <section key={name} className={shared.card} aria-label={SECTIONS[name].title}>
+                    <h2 className="t6Bold">{SECTIONS[name].title}</h2>
+                    {items.length === 0 ? (
+                      <p className="t4Regular muted">{SECTIONS[name].empty}</p>
+                    ) : (
+                      <RequestTable items={items} picked={picked} onPick={setPicked} />
+                    )}
+                  </section>
+                ))}
           </div>
-          <section className={shared.card} aria-label="교체 내용">
+          <section className={shared.card} aria-label="요청 내용">
             {selected ? (
-              <SwapDetail key={selected.id} swap={selected} teacherId={teacherId} admin={admin} />
+              <RequestDetail
+                key={selected.id}
+                item={selected}
+                teacherId={teacherId}
+                admin={admin}
+              />
             ) : (
               <>
-                <h2 className="t6Bold">교체 내용</h2>
+                <h2 className="t6Bold">요청 내용</h2>
                 <p className="t4Regular muted">왼쪽에서 요청을 고르면 내용을 볼 수 있어요.</p>
               </>
             )}
@@ -118,16 +107,16 @@ export function Swaps() {
   );
 }
 
-function SwapTable(props: {
-  items: Swap[];
+function RequestTable(props: {
+  items: Item[];
   picked: string | undefined;
   onPick: (id: string) => void;
 }) {
   return (
-    <table className={shared.table}>
+    <table className={`${shared.table} ${styles.requests}`}>
       <thead>
         <tr>
-          {["요청한 교사", "상대 교사", "학급", "상태"].map((header) => (
+          {["종류", "요청한 교사", "상대 교사", "학급", "상태"].map((header) => (
             <th key={header} scope="col" className="t3Medium">
               {header}
             </th>
@@ -135,23 +124,24 @@ function SwapTable(props: {
         </tr>
       </thead>
       <tbody>
-        {props.items.map((swap) => (
-          <tr key={swap.id} data-selected={swap.id === props.picked ? "" : undefined}>
+        {props.items.map((item) => (
+          <tr key={item.id} data-selected={item.id === props.picked ? "" : undefined}>
+            <td className="t4Regular">{item.kind}</td>
             <th scope="row">
               <button
                 type="button"
                 className={`${shared.pick} ${styles.side}`}
-                onClick={() => props.onPick(swap.id)}
+                onClick={() => props.onPick(item.id)}
               >
-                <SideText side={swap.requester} />
+                <SideText name={item.requester.name} {...item.mine} />
               </button>
             </th>
             <td className={styles.side}>
-              <SideText side={swap.peer} />
+              {item.peer && <SideText name={item.peer.name} {...item.theirs} />}
             </td>
-            <td className="t4Regular">{swap.requester.classes.join(", ")}</td>
+            <td className="t4Regular">{item.classes}</td>
             <td>
-              <StatusBadge status={swap.status} />
+              <StatusBadge status={item.status} />
             </td>
           </tr>
         ))}
@@ -160,13 +150,11 @@ function SwapTable(props: {
   );
 }
 
-function SideText({ side }: { side: Side }) {
+function SideText(props: { name: string; lesson?: string; place?: string }) {
   return (
     <>
-      <span className="t4Bold">
-        {side.teacher.name} {side.lesson}
-      </span>
-      <span className="t3Regular muted">{placeOf(side)}</span>
+      <span className="t4Bold">{[props.name, props.lesson].filter(Boolean).join(" ")}</span>
+      {props.place && <span className="t3Regular muted">{props.place}</span>}
     </>
   );
 }
@@ -191,7 +179,7 @@ const ASKING: Partial<Record<Action, { title: string; text: string; confirm: str
   },
   return: {
     title: "요청을 반려할까요?",
-    text: "두 선생님이 이유를 볼 수 있어요.",
+    text: "요청과 관련된 선생님이 이유를 볼 수 있어요.",
     confirm: "반려하기",
   },
   cancellation: {
@@ -208,21 +196,25 @@ const DONE: Partial<Record<Action, string>> = {
   cancellation: "교체를 되돌렸어요",
 };
 
-function SwapDetail(props: { swap: Swap; teacherId: string | null | undefined; admin: boolean }) {
-  const { swap, teacherId, admin } = props;
+function RequestDetail(props: {
+  item: Item;
+  teacherId: string | null | undefined;
+  admin: boolean;
+}) {
+  const { item, teacherId, admin } = props;
   const now = useNow();
   const toast = useToast();
   const queries = useQueryClient();
   const [asking, setAsking] = useState<Action>();
-  const received = swap.peer.teacher.id === teacherId;
-  const sent = swap.requester.teacher.id === teacherId;
+  const received = item.peer?.id === teacherId;
+  const sent = item.requester.id === teacherId;
 
   const acting = useMutation({
     mutationFn: ({ action, note }: { action: Action; note?: string }) => {
       const role = ["approval", "return", "cancellation"].includes(action) ? "admin" : "teacher";
-      return request<Swap>(
+      return request<{ status: Status }>(
         "POST",
-        `/${role}/swaps/${swap.id}/${action}`,
+        `/${role}/${item.path}/${item.id}/${action}`,
         ASKING[action] ? { note: note ?? "" } : undefined,
       );
     },
@@ -232,11 +224,14 @@ function SwapDetail(props: { swap: Swap; teacherId: string | null | undefined; a
       if (DONE[action]) return toast(DONE[action]);
       // 수락하거나 승인했는데 그사이 시간표가 바뀌었으면 서버가 취소한다.
       if (saved.status === "CANCELLED") {
-        return toast("그사이 시간표가 바뀌어서 교체하지 못했어요", "critical");
+        return toast(
+          `그사이 시간표가 바뀌어서 ${item.kind === "교체" ? "교체하지" : "반영하지"} 못했어요`,
+          "critical",
+        );
       }
       toast(
         saved.status === "APPLIED"
-          ? "교체를 시간표에 반영했어요"
+          ? `${item.kind}${item.kind === "교체" ? "를" : "을"} 시간표에 반영했어요`
           : "수락했어요. 관리자가 승인하면 시간표에 반영돼요",
       );
     },
@@ -249,49 +244,52 @@ function SwapDetail(props: { swap: Swap; teacherId: string | null | undefined; a
   };
 
   const [secondary, primary]: [[Action, string]?, [Action, string]?] =
-    received && swap.status === "PEER_PENDING"
+    received && item.status === "PEER_PENDING"
       ? [
           ["rejection", "거절하기"],
           ["acceptance", "수락하기"],
         ]
-      : admin && swap.status === "ADMIN_PENDING"
+      : admin && item.status === "ADMIN_PENDING"
         ? [
             ["return", "반려하기"],
             ["approval", "승인하기"],
           ]
-        : sent && isPending(swap)
+        : sent && isPending(item)
           ? [["withdrawal", "요청 취소"]]
-          : admin && swap.status === "APPLIED" && new Date(swap.expiresAt) > now
+          : admin &&
+              item.kind === "교체" &&
+              item.status === "APPLIED" &&
+              new Date(item.expiresAt) > now
             ? [["cancellation", "교체 되돌리기"]]
             : [];
   // 요청한 관리자가 직접 승인할 수도, 취소할 수도 있다.
-  const withdrawable = primary && sent && isPending(swap);
+  const withdrawable = primary && sent && isPending(item);
 
   return (
     <>
       <div className={styles.heading}>
-        <h2 className="t6Bold">교체 내용</h2>
-        <StatusBadge status={swap.status} />
+        <h2 className="t6Bold">{item.kind} 내용</h2>
+        <StatusBadge status={item.status} />
       </div>
       <dl className={`t4Regular ${styles.details}`}>
-        {[swap.requester, swap.peer].map((side, index) => (
-          <div key={side.blockId} className={styles.pair}>
-            <dt>{index === 0 ? "요청한 교사" : "상대 교사"}</dt>
+        {item.details.map(({ label, lines }) => (
+          <div key={label} className={styles.pair}>
+            <dt>{label}</dt>
             <dd>
-              {side.teacher.name} · {side.classes.join(", ")} {side.lesson}
-              <br />
-              {placeOf(side)} → {placeOf(index === 0 ? swap.peer : swap.requester)}
+              {lines.map((line) => (
+                <div key={line}>{line}</div>
+              ))}
             </dd>
           </div>
         ))}
         <div className={styles.pair}>
           <dt>사유</dt>
-          <dd>{swap.reason}</dd>
+          <dd>{item.reason}</dd>
         </div>
-        {swap.note && (
+        {item.note && (
           <div className={styles.pair}>
-            <dt>{swap.status === "CANCELLED" ? "취소한 이유" : "이유"}</dt>
-            <dd>{swap.note}</dd>
+            <dt>{item.status === "CANCELLED" ? "취소한 이유" : "이유"}</dt>
+            <dd>{item.note}</dd>
           </div>
         )}
       </dl>

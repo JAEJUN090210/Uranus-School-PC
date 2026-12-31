@@ -68,7 +68,8 @@ $env:URANUS_API_URL = "https://서버 주소"; pnpm --filter teacher tauri build
 - 서버는 주간 시간표에 그 날만 바뀐 수업을 함께 보냅니다. 무엇이 바뀌었는지는 공용 `week.ts`의 `changeOf`가, 옮겨 가거나 삭제하거나 다른 교사가 맡아 빈 자리는 `vacancies`가, 그 학급의 수업이 모두 없는 날은 `closedDay`가 정합니다. 화면의 표, 학생용 하루 보기, 인쇄가 모두 이 셋을 씁니다.
 - 보강은 `changes/Makeups.tsx`, 수업 삭제는 `changes/Closures.tsx`에서 합니다. 보강은 반, 교사, 교실의 시간표를 함께 읽어 비어 있는 교시만 고를 수 있게 하고, 마지막 검사는 서버가 합니다.
 - 대강은 `changes/Substitutions.tsx`에서 배정합니다. 수업은 `blockId`와 주간 시간표대로라면 하는 날(`movedFrom.date`가 있으면 그 날짜)로 찾습니다.
-- 교체 요청은 내 시간표에서 수업을 눌러 시작합니다(`changes/SwapRequest.tsx`). 바꿀 수 있는지는 서버의 `/teacher/swaps/options`가 정하고, 앱은 후보에 없는 수업의 이유만 적습니다. 칸에 표시와 버튼을 더할 때는 `WeekTable`의 `markOf`를 씁니다.
+- 교사의 신청은 내 시간표(`viewing/MyTimetable.tsx`)에서 시작합니다. 수업을 누르면 교체나 대강(`changes/LessonActions.tsx`)을, 빈칸을 누르면 보강(`changes/MakeupRequest.tsx`)을 신청합니다. 교체와 신청은 서버의 경로가 다르지만 `changes/requests.ts`에서 한 모양으로 바꿔 한 목록(`changes/RequestList.tsx`)에서 답하고 승인합니다.
+- 교체는 `changes/SwapRequest.tsx`에서 바꿀 수업을 고릅니다. 바꿀 수 있는지는 서버의 `/teacher/swaps/options`가 정하고, 앱은 후보에 없는 수업의 이유만 적습니다. 칸에 표시와 버튼을 더할 때는 `WeekTable`의 `markOf`를 씁니다.
 - 답할 요청의 수는 창으로 돌아올 때와 5분마다 확인해 메뉴에 표시합니다(`useAwaiting`).
 - 수락하거나 승인할 때 그사이 시간표가 바뀌었으면 서버는 오류 대신 `CANCELLED`인 요청을 돌려줍니다. 앱은 응답의 `status`로 구분합니다.
 - 시간표를 공개하거나 공개를 취소할 때 서버가 `CHANGES_WILL_BE_CANCELLED`로 거절하면 취소될 목록을 보여줍니다. 한 번 더 누르면 `cancelChanges`를 보내 함께 취소합니다.

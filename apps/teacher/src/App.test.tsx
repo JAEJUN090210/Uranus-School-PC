@@ -25,7 +25,10 @@ const WEEK = {
   })),
 };
 const respond = ({ path }: { path: string }) => {
-  if (/^\/teacher\/(substitutions|swaps|notices|news)/.test(path)) return [];
+  if (/^\/teacher\/(substitutions|makeups|swaps|requests|notices|news)/.test(path)) return [];
+  if (path === "/teacher/directory") {
+    return { teacherId: "t1", classes: [], teachers: [{ id: "t1", name: "이서연" }], rooms: [] };
+  }
   return path === "/auth/me" ? ME : WEEK;
 };
 

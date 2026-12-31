@@ -83,7 +83,7 @@ function serve(respond: (url: URL) => unknown) {
     const url = new URL((args as { path: string }).path, "http://server");
     if (url.pathname === "/teacher/directory") return DIRECTORY;
     if (url.pathname === "/teacher/substitutions") return substitutions;
-    if (/\/(swaps|notices|news)$/.test(url.pathname)) return [];
+    if (/\/(swaps|requests|makeups|notices|news)$/.test(url.pathname)) return [];
     return respond(url);
   });
 }

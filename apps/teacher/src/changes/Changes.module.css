@@ -99,3 +99,21 @@
 .table td:last-child {
   text-align: right;
 }
+
+/* 종류와 학급은 짧아서 좁게 둔다. */
+.requests th:first-child,
+.requests th:nth-child(4) {
+  width: 72px;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x4);
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x2);
+}

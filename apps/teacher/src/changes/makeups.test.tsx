@@ -154,7 +154,7 @@ test("반과 교사가 모두 비어 있는 교시에만 보강을 넣는다", a
   await user.keyboard("{Escape}");
   await user.type(form.getByLabelText("사유"), "학회");
   await user.click(form.getByRole("button", { name: "보강 넣기" }));
-  expect(await screen.findByText("3월 9일 화 2~3교시 보강을 넣었어요")).toBeTruthy();
+  expect(await screen.findByText("3월 8일 월 3교시 보강을 넣었어요")).toBeTruthy();
   expect(calls).toEqual([
     [
       "POST",

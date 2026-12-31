@@ -118,7 +118,7 @@ test("알림을 누르면 관련 화면으로 가고, 앞날의 변경이면 그
   const press = (item: News) =>
     act(() => vi.mocked(onNotificationOpened).mock.lastCall?.[0](JSON.stringify(targetOf(item))));
   press(REQUEST);
-  expect(await screen.findByRole("heading", { name: "수업 교체" })).toBeTruthy();
+  expect(await screen.findByRole("heading", { name: "교체·신청" })).toBeTruthy();
   press(ASSIGNED);
   expect(await screen.findByRole("heading", { name: "내 시간표" })).toBeTruthy();
   expect(screen.getByRole("heading", { name: "3월 15일 ~ 19일" })).toBeTruthy();
@@ -133,7 +133,7 @@ test("알림을 끄면 알리지 않고, 창을 처음 닫을 때만 트레이�
   const starts = await dialog.findByRole("checkbox", { name: "컴퓨터를 켤 때 함께 시작하기" });
   await waitFor(() => expect((starts as HTMLInputElement).checked).toBe(true));
   await user.click(starts);
-  await user.click(dialog.getByRole("checkbox", { name: "시간표 변경과 수업 교체 알림 받기" }));
+  await user.click(dialog.getByRole("checkbox", { name: "시간표 변경과 교체·신청 알림 받기" }));
   await user.click(dialog.getByRole("button", { name: "저장하기" }));
   expect(await screen.findByText("알림 설정을 저장했어요")).toBeTruthy();
   expect(autostart).toHaveBeenLastCalledWith(false);

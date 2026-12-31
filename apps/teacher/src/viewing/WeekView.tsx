@@ -38,6 +38,8 @@ export function WeekView(props: {
   start?: string;
   /** 표의 수업을 누를 수 있게 한다. */
   markOf?: ComponentProps<typeof WeekTable>["markOf"];
+  /** 표의 빈칸을 누를 수 있게 한다. */
+  emptyMarkOf?: ComponentProps<typeof WeekTable>["emptyMarkOf"];
   /** 주 이름 옆에 적을 안내. */
   hint?: string;
   /** 표 아래에 그 주에 맞춰 보여줄 내용. */
@@ -134,7 +136,13 @@ export function WeekView(props: {
                 </p>
               )}
               {week.data && !reason && (
-                <WeekTable week={week.data} view={view} now={now} markOf={props.markOf} />
+                <WeekTable
+                  week={week.data}
+                  view={view}
+                  now={now}
+                  markOf={props.markOf}
+                  emptyMarkOf={props.emptyMarkOf}
+                />
               )}
             </>
           )}

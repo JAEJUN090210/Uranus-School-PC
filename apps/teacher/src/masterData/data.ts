@@ -88,8 +88,8 @@ export interface Settings {
 const useList = <T>(path: string, enabled = true) =>
   useQuery({ queryKey: [path], queryFn: () => request<T>("GET", path), enabled });
 
-export const useTerms = () => useList<Term[]>("/admin/terms");
-export const useSubjects = () => useList<Subject[]>("/admin/subjects");
+export const useTerms = (enabled = true) => useList<Term[]>("/admin/terms", enabled);
+export const useSubjects = (enabled = true) => useList<Subject[]>("/admin/subjects", enabled);
 export const useRooms = () => useList<Room[]>("/admin/rooms");
 export const useTeachers = () => useList<Teacher[]>("/admin/teachers");
 export const useSchool = () => useList<Me["school"]>("/admin/school");

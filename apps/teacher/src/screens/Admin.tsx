@@ -5,9 +5,9 @@ import { ApiKeys } from "../apiKeys/ApiKeyList";
 import { usePendingKeys } from "../apiKeys/data";
 import { Closures } from "../changes/Closures";
 import { Makeups } from "../changes/Makeups";
+import { Requests } from "../changes/RequestList";
+import { useAwaiting } from "../changes/requests";
 import { Substitutions } from "../changes/Substitutions";
-import { Swaps } from "../changes/SwapList";
-import { useAwaiting } from "../changes/swaps";
 import { type MenuItem, Shell } from "../components/Shell";
 import { UnsavedGuard } from "../components/UnsavedGuard";
 import { type Kind, MasterData } from "../masterData/MasterData";
@@ -61,7 +61,7 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
     ["substitution", "대강"],
     ["makeup", "보강"],
     ["closure", "수업 삭제"],
-    ["swap", "수업 교체", awaiting, "답할 요청"],
+    ["swap", "교체·신청", awaiting, "답할 요청"],
     ["notice", "공지", unread, "읽지 않은 공지"],
     ["timetable", "시간표 편성"],
     ["masterData", "기초 자료"],
@@ -87,7 +87,7 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
             {menu === "substitution" && <Substitutions />}
             {menu === "makeup" && <Makeups />}
             {menu === "closure" && <Closures />}
-            {menu === "swap" && <Swaps />}
+            {menu === "swap" && <Requests />}
             {menu === "notice" && <Notices />}
             {menu === "masterData" && <MasterData start={start} />}
             {menu === "timetable" && (
