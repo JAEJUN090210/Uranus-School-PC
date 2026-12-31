@@ -198,3 +198,35 @@ test("받는 사람에 맞게 알림을 적는다", () => {
     "3월 16일 화 3교시 국어 ↔ 3월 16일 화 3교시 국어",
   );
 });
+
+test("보강과 삭제한 수업을 알리고, 신청은 목록을 연다", () => {
+  const makeup = news("m", "MAKEUP_ADDED", { lesson: lesson() });
+  expect(textOfNews(makeup, "lee")).toEqual({
+    title: "보강이 생겼어요",
+    body: "3월 16일 화 3교시 1-2 국어 수업이에요.",
+  });
+  const toStudent = news("m", "MAKEUP_ADDED", { lesson: lesson({ teacher: null }) });
+  expect(textOfNews(toStudent).title).toBe("수업이 교체됐어요");
+
+  const closure = { date: "2027-03-16", firstPeriod: 3, lastPeriod: 4, classes: ["1", "2-1"] };
+  const closed = news("c", "LESSONS_CLOSED", { closure });
+  expect(textOfNews(closed, "lee")).toEqual({
+    title: "없어진 수업이 있어요",
+    body: "3월 16일 화 3~4교시 1학년, 2-1 수업을 하지 않아요.",
+  });
+  expect(textOfNews(closed).body, "학생에게는 대상을 적지 않는다").toBe(
+    "3월 16일 화 3~4교시 수업을 하지 않아요.",
+  );
+  const holiday = { ...closure, firstPeriod: null, lastPeriod: null, classes: [] };
+  expect(textOfNews(news("h", "LESSONS_REOPENED", { closure: holiday }), "lee").body).toBe(
+    "3월 16일 화 수업이에요.",
+  );
+  expect(targetOf(closed)).toEqual({ date: "2027-03-16" });
+
+  const request = news("r", "SUBSTITUTION_REQUESTED", { lesson: lesson(), substitute: KIM });
+  expect(textOfNews(request, "kim")).toEqual({
+    title: "대강을 부탁받았어요",
+    body: "3월 16일 화 3교시 1-2 국어 수업이에요. (이서연 → 김민수)",
+  });
+  expect(targetOf(request)).toEqual({ swap: true });
+});

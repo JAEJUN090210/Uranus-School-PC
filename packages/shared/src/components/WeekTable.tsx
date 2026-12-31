@@ -3,6 +3,7 @@ import { DAYS } from "../days";
 import styles from "../grid.module.css";
 import {
   changeOf,
+  closedDay,
   covers,
   type Day,
   dateOf,
@@ -36,7 +37,7 @@ export interface Mark {
   action?: string;
 }
 
-/** 월요일부터 금요일까지의 표. 오늘과, 교체나 대강으로 바뀐 수업을 표시한다. */
+/** 월요일부터 금요일까지의 표. 오늘과, 교체, 대강, 보강으로 바뀐 수업을 표시한다. */
 export function WeekTable(props: {
   week: Week;
   view: View;
@@ -73,13 +74,16 @@ export function WeekTable(props: {
           </div>
         ))}
         {week.days.map((day, index) => {
-          const reason = emptyReason(day);
+          const reason = emptyReason(day) ?? closedDay(day, view);
           if (reason) {
             return (
               <p
                 key={day.date}
                 className={`t4Regular muted ${own.reason}`}
-                style={{ gridColumn: index + 2, gridRow: `2 / span ${periods.length}` }}
+                style={{
+                  gridColumn: index + 2,
+                  gridRow: `2 / span ${day.periods.length || periods.length}`,
+                }}
               >
                 {reason}
               </p>
@@ -107,10 +111,10 @@ export function WeekTable(props: {
                     gridColumn: index + 2,
                     gridRow: `${lesson.period + 1} / span ${lesson.length}`,
                   }}
-                  title={`${title}\n${note}`}
+                  title={[title, note].filter(Boolean).join("\n")}
                 >
                   <span className="t4Regular">{title}</span>
-                  <span className="t3Regular">{note}</span>
+                  {note && <span className="t3Regular">{note}</span>}
                 </div>
               );
             }),

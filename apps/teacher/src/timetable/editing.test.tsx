@@ -322,7 +322,7 @@ test("공개하면 취소되는 대강과 교체를 보여주고, 다시 눌러�
   const dialog = within(await screen.findByRole("dialog"));
   fireEvent.change(dialog.getByLabelText("적용 시작일"), { target: { value: "2027-03-02" } });
   await user.click(dialog.getByRole("button", { name: "공개하기" }));
-  expect(await dialog.findByText("대강과 교체 2건이 함께 취소돼요.")).toBeTruthy();
+  expect(await dialog.findByText("대강, 교체, 보강 2건이 함께 취소돼요.")).toBeTruthy();
   expect(dialog.getByText(/3월 8일 월 1교시 1-1 국어 \(이서연 → 김민수\)/)).toBeTruthy();
   expect(dialog.getByText(/박지훈\) ↔ 3월 10일 수 1교시 과학 \(최유진\)/)).toBeTruthy();
 

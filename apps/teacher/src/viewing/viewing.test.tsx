@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
@@ -7,6 +7,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 import { invoke } from "@tauri-apps/api/core";
 import {
   changeOf,
+  closedDay,
   currentMonday,
   type Day,
   emptyReason,
@@ -360,6 +361,44 @@ test("바뀐 내용을 종이에도 적고, 하지 않는 수업은 여러 교�
   expect(rows).toEqual([
     { span: 1, lessons: [{ title: "과학", lines: ["김민수 · 과학실", "대강 · 원래 이서연"] }] },
     { span: 2, lessons: [{ title: "", lines: ["국어", "10일 2교시로 옮김"] }] },
+    null,
+  ]);
+});
+
+test("보강과 삭제한 수업을 표시하고, 학생에게는 자세히 적지 않는다", () => {
+  const extra = lesson({ period: 3, makeup: true });
+  const closed = lesson({ closure: { reason: "체육대회" } });
+  const today = day("2027-03-08", { lessons: [extra], removed: [closed] });
+  expect(changeOf(today, extra, "class")).toEqual({ label: "보강", note: "" });
+  expect(changeOf(today, extra, "student")).toEqual({ label: "교체", note: "" });
+  expect(vacancies(today, "teacher")[0]).toMatchObject({
+    title: "국어 1-1",
+    note: "수업 없음 · 체육대회",
+  });
+  const hidden = day("2027-03-08", { removed: [{ ...closed, closure: { reason: null } }] });
+  expect(vacancies(hidden, "student")[0]).toMatchObject({ title: "수업 없음", note: "" });
+  expect(closedDay(today, "class"), "보강이 있는 날").toBeUndefined();
+  expect(closedDay(hidden, "student")).toBe("수업 없음");
+});
+
+test("그 학급의 수업이 모두 없는 날은 한 칸으로 합친다", async () => {
+  const removed = [1, 2].map((period) =>
+    lesson({ id: `b${period}`, period, closure: { reason: "개교기념일" } }),
+  );
+  const week = weekFrom("2027-03-08", { removed });
+  serve(() => week);
+  const user = show();
+  // 내 시간표에는 어느 수업이 없는지 수업마다 적는다.
+  const mine = await screen.findByRole("region", { name: "이서연 선생님 시간표" });
+  expect(await within(mine).findAllByText("수업 없음 · 개교기념일")).toHaveLength(2);
+  await user.click(screen.getByRole("button", { name: "학교 시간표" }));
+  const table = await screen.findByRole("region", { name: "1학년 1반 시간표" });
+  await waitFor(() => expect(within(table).getAllByText("수업 없음 · 개교기념일")).toHaveLength(1));
+
+  const rows = sheetOf(week, "student", "시간표").rows.map((row) => row.days[0]);
+  expect(rows).toEqual([
+    { span: 3, lessons: [{ title: "", lines: ["수업 없음 · 개교기념일"] }] },
+    null,
     null,
   ]);
 });

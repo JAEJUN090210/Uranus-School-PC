@@ -3,6 +3,7 @@ import { ChangeBadge } from "@uranus/shared/components/WeekTable";
 import { DAYS } from "@uranus/shared/days";
 import {
   changeOf,
+  closedDay,
   covers,
   dateOf,
   emptyReason,
@@ -23,7 +24,7 @@ export function DayList({ week, now }: { week: Week; now: Date }) {
     week.days.find((item) => item.date === today) ??
     week.days[0];
   if (!day) return null;
-  const reason = emptyReason(day);
+  const reason = emptyReason(day) ?? closedDay(day, "student");
   const vacant = vacancies(day, "student");
   // 이어서 하는 수업은 첫 교시에 한 번만 적는다.
   const rows = day.periods.flatMap((times, index) => {
@@ -89,7 +90,7 @@ export function DayList({ week, now }: { week: Week; now: Date }) {
                   ) : (
                     <>
                       <span className="t5Regular muted">수업 없음</span>
-                      {gone && (
+                      {gone && !gone.lesson.closure && (
                         <span className="t3Regular muted">
                           {gone.title} {gone.note}
                         </span>
