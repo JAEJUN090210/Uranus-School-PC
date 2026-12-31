@@ -10,7 +10,12 @@ const send = (command: string, args?: Record<string, unknown>) => {
 export const setResident = (resident: boolean) => send("set_resident", { resident });
 
 /** 저장하지 않은 내용이 있으면 끝내기 전에 onQuitRequested로 묻는다. */
-export const setUnsaved = (unsaved: boolean) => send("set_unsaved", { unsaved });
+export const setUnsaved = (unsaved: boolean) => {
+  unsavedNow = unsaved;
+  send("set_unsaved", { unsaved });
+};
+let unsavedNow = false;
+export const hasUnsaved = () => unsavedNow;
 
 export const quit = () => send("quit");
 
@@ -31,6 +36,12 @@ export const notify = (message: {
 
 /** 컴퓨터를 켤 때 저절로 시작할지 확인하거나 바꾼다. */
 export const autostart = (enabled?: boolean) => invoke<boolean>("autostart", { enabled });
+
+/** 새 버전이 있으면 그 버전, 없으면 null이다. */
+export const checkUpdate = () => invoke<string | null>("check_update");
+
+/** 새 버전을 설치한다. 성공하면 앱이 다시 켜지므로 돌아오지 않는다. */
+export const installUpdate = () => invoke<void>("install_update");
 
 /** 멈추는 함수를 돌려준다. */
 const on = <T>(event: string, handle: (payload: T) => void) => {

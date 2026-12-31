@@ -39,5 +39,13 @@
         "languages": ["Korean"]
       }
     }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "endpoints": [
+        "https://github.com/JAEJUN090210/Uranus-School-PC/releases/latest/download/student.json"
+      ]
+    }
   }
 }

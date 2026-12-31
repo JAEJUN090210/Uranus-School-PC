@@ -1,0 +1,35 @@
+name: Release
+
+# v0.1.0 같은 태그를 올리면 설치 파일을 만들어 GitHub Release의 초안에 올린다.
+# 초안을 게시해야 사람들이 받을 수 있고, 이미 설치한 앱도 그때부터 업데이트한다.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      URANUS_API_URL: https://uranus-server.isdevj.kr
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: Swatinem/rust-cache@v2
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter teacher tauri build --config ../../tool/release.conf.json
+      - run: pnpm --filter student tauri build --config ../../tool/release.conf.json
+      - run: node tool/release.mjs "$env:GITHUB_REF_NAME".TrimStart("v") release
+      - name: 초안 만들기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem release).FullName --draft --verify-tag --title $env:GITHUB_REF_NAME --generate-notes

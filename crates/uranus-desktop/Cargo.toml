@@ -1,6 +1,6 @@
 [package]
 name = "uranus-desktop"
-description = "두 앱이 함께 쓰는 창, 트레이, 알림, 자동 실행"
+description = "두 앱이 함께 쓰는 창, 트레이, 알림, 자동 실행, 업데이트"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
@@ -10,6 +10,7 @@ tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-autostart = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-single-instance = "2"
+tauri-plugin-updater = "2"
 uranus-client = { path = "../uranus-client" }
 
 [target.'cfg(windows)'.dependencies]

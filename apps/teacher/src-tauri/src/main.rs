@@ -6,7 +6,7 @@ use std::sync::Mutex;
 use tauri::{AppHandle, Manager, State, Wry};
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder};
 use uranus_client::{Client, CredentialStore, Error, Session};
-use uranus_desktop::commands;
+use uranus_desktop::{commands, update};
 
 const IDENTIFIER: &str = "com.uranus.school.teacher";
 
@@ -203,7 +203,9 @@ fn main() {
             commands::set_unsaved,
             commands::quit,
             commands::notify,
-            commands::autostart
+            commands::autostart,
+            update::check_update,
+            update::install_update
         ])
         .run(tauri::generate_context!())
         .expect("앱을 시작하지 못했습니다");
