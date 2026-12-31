@@ -21,7 +21,6 @@ function Form({ values, errors, change }: FormProps<Values>) {
       />
       <FormField
         label="약칭"
-        description="전체 교사 시간표처럼 좁은 칸에 보여요. 비워 두면 과목 이름을 써요."
         value={values.shortName}
         onValueChange={(shortName) => change({ shortName })}
         error={errors.shortName}

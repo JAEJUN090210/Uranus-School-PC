@@ -23,7 +23,8 @@ export function RegenerateDialog(props: {
               <Dialog.Description>
                 {pinned > 0
                   ? `고정한 수업 ${pinned}개는 그대로 두고 나머지를 새로 편성해요.`
-                  : "고정한 수업이 없어서 모두 새로 편성해요."}{" "}
+                  : "고정한 수업이 없어서 모두 새로 편성해요."}
+                <br />
                 지금 시간표는 그대로 남아요.
               </Dialog.Description>
             </Dialog.Header>

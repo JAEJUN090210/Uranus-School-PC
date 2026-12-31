@@ -322,7 +322,9 @@ function Editor({ termId, saved }: { termId: string; saved: Schedule }) {
           {count > 0 ? "다시 채우기" : "채우기"}
         </ActionButton>
         <p className="t3Regular muted">
-          채운 뒤에 교시마다 고칠 수 있어요. 저장하기를 눌러야 저장돼요.
+          채운 뒤에 교시마다 고칠 수 있어요.
+          <br />
+          저장하기를 눌러야 저장돼요.
         </p>
       </section>
     </div>

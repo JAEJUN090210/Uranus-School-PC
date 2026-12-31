@@ -105,8 +105,9 @@ export function ExcelButtons({ termId, termName }: { termId: string; termName: s
                   </Dialog.Title>
                   {uploading.error && errors.length > 0 && (
                     <Dialog.Description>
-                      {errors.length}곳을 고쳐야 해요. 아직 아무것도 저장하지 않았어요. 엑셀에서
-                      고치고 저장한 뒤 다시 올려 주세요.
+                      {errors.length}곳을 고쳐야 해요. 아직 아무것도 저장하지 않았어요.
+                      <br />
+                      엑셀에서 고치고 저장한 뒤 다시 올려 주세요.
                     </Dialog.Description>
                   )}
                 </Dialog.Header>

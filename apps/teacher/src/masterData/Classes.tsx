@@ -72,17 +72,11 @@ function Form({ values, errors, change, isNew }: FormProps<Values>) {
         )}
       </div>
       {many ? (
-        <>
-          <CheckField
-            label="학급 교실도 함께 만들기"
-            checked={values.withRooms}
-            onCheckedChange={(withRooms) => change({ withRooms })}
-          />
-          <p className="t3Regular muted">
-            1반부터 만들고, 이미 있는 반은 그대로 둬요. 교실 이름은 '{values.grade}-1 교실'처럼
-            정해요.
-          </p>
-        </>
+        <CheckField
+          label="학급 교실도 함께 만들기"
+          checked={values.withRooms}
+          onCheckedChange={(withRooms) => change({ withRooms })}
+        />
       ) : (
         <HomeRoom
           value={values.homeRoomId}

@@ -171,13 +171,9 @@ function TeacherPicker(props: {
           </Chip.Toggle>
         ))}
       </div>
-      {shown.length === 0 && (
+      {shown.length === 0 && (keyword || props.subjectId) && (
         <p className="t3Regular muted">
-          {keyword
-            ? "찾는 교사가 없어요."
-            : props.subjectId
-              ? "이 과목을 맡은 교사가 없어요. 이름으로 찾아 주세요."
-              : "과목을 고르면 맡은 교사가 나와요."}
+          {keyword ? "찾는 교사가 없어요." : "이 과목을 맡은 교사가 없어요. 이름으로 찾아 주세요."}
         </p>
       )}
     </fieldset>

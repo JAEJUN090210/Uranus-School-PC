@@ -63,7 +63,9 @@ export function PublishDialog(props: { timetable: Timetable; term: Term; onClose
               <Dialog.Header>
                 <Dialog.Title>{timetable.name}, 공개할까요?</Dialog.Title>
                 <Dialog.Description>
-                  공개한 시간표는 고칠 수 없어요. 고치려면 복사해서 다시 공개해야 해요.
+                  공개한 시간표는 고칠 수 없어요.
+                  <br />
+                  고치려면 복사해서 다시 공개해야 해요.
                 </Dialog.Description>
               </Dialog.Header>
               <Dialog.Body>

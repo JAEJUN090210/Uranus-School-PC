@@ -43,7 +43,7 @@ interface Props<T extends { id: string }, V> {
   ) => Promise<{ item: T; message?: string; warning?: string }>;
   remove: (item: T) => Promise<unknown>;
   /** 자료가 하나도 없을 때의 안내. */
-  empty: string;
+  empty: ReactNode;
   /** 목록 위에 보여줄 내용. 다른 목록으로 바꾸는 버튼은 useGuard로 감싼다. */
   heading?: ReactNode;
 }
@@ -234,6 +234,7 @@ export function RecordScreen<T extends { id: string }, V extends object>(props: 
       </section>
       {deleting && selected && (
         <ConfirmDialog
+          width={318}
           title={
             removing.error
               ? `${nameOf(selected)}, 삭제할 수 없어요`

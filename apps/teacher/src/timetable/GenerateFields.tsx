@@ -122,9 +122,7 @@ export function GenerateFields(props: {
           .map((value) => ({ value: String(value), label: `최대 ${value}분` }))}
         onValueChange={(value) => setMinutes(Number(value))}
       />
-      <p className="t3Regular muted">
-        오래 할수록 더 고르게 나눠요. 더 나아지지 않으면 일찍 끝나요.
-      </p>
+      <p className="t3Regular muted">오래 할수록 더 고르게 나눠요.</p>
       <h3 className={`t5Bold ${styles.heading}`}>되도록 지킬 조건의 중요도</h3>
       {(Object.keys(WEIGHTS) as (keyof Weights)[]).map((key) => (
         <div key={key} className={styles.weight}>
