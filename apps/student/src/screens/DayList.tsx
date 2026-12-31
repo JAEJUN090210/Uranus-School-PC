@@ -6,7 +6,6 @@ import {
   covers,
   dateOf,
   emptyReason,
-  periodNow,
   textOf,
   vacancies,
   type Week,
@@ -25,7 +24,6 @@ export function DayList({ week, now }: { week: Week; now: Date }) {
     week.days[0];
   if (!day) return null;
   const reason = emptyReason(day);
-  const current = periodNow(day, now);
   const vacant = vacancies(day, "class");
   // 이어서 하는 수업은 첫 교시에 한 번만 적는다.
   const rows = day.periods.flatMap((times, index) => {
@@ -39,7 +37,6 @@ export function DayList({ week, now }: { week: Week; now: Date }) {
         length,
         lesson,
         time: `${times.startsAt.slice(0, 5)} ~ ${day.periods[index + length - 1]?.endsAt.slice(0, 5)}`,
-        active: current !== undefined && period <= current && current < period + length,
       },
     ];
   });
@@ -68,12 +65,12 @@ export function DayList({ week, now }: { week: Week; now: Date }) {
         <p className={`t5Regular muted ${styles.empty}`}>{reason}.</p>
       ) : (
         <ol className={styles.list}>
-          {rows.map(({ period, length, lesson, time, active }) => {
+          {rows.map(({ period, length, lesson, time }) => {
             const text = lesson && textOf(lesson, "class");
             const change = lesson && changeOf(day, lesson, "class");
             const gone = vacant.find((item) => covers(item.lesson, period));
             return (
-              <li key={period} data-now={active ? "" : undefined}>
+              <li key={period} data-changed={change ? "" : undefined}>
                 <span className={styles.time}>
                   <strong className="t4Bold">
                     {length > 1 ? `${period}~${period + length - 1}` : period}교시
@@ -88,7 +85,9 @@ export function DayList({ week, now }: { week: Week; now: Date }) {
                         {change && <ChangeBadge label={change.label} />}
                       </span>
                       <span className="t4Regular">{text.lines.join(" · ")}</span>
-                      {change?.note && <span className="t3Regular muted">{change.note}</span>}
+                      {change?.note && (
+                        <span className={`t3Bold ${styles.note}`}>{change.note}</span>
+                      )}
                     </>
                   ) : (
                     <>
@@ -101,7 +100,6 @@ export function DayList({ week, now }: { week: Week; now: Date }) {
                     </>
                   )}
                 </span>
-                {active && <span className={`t3Bold ${styles.now}`}>지금</span>}
               </li>
             );
           })}
