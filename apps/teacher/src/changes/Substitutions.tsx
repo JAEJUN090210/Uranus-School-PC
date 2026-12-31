@@ -18,6 +18,7 @@ import styles from "./Changes.module.css";
 import {
   dayLabel,
   isPast,
+  isWeekend,
   type Person,
   periodLabel,
   placeOf,
@@ -28,8 +29,6 @@ import {
 } from "./data";
 
 const NONE = { value: "", label: "교사를 골라 주세요" };
-
-const isWeekend = (date: string) => [0, 6].includes(new Date(`${date}T00:00`).getDay());
 
 /** 수업할 수 없는 교사의 수업을 다른 교사에게 맡긴다. */
 export function Substitutions() {
@@ -55,7 +54,7 @@ export function Substitutions() {
   const rows = day && teacher ? rowsOf(day, teacher.name) : undefined;
   const substitutionOf = (row: Row) =>
     assigned.data?.find((item) => item.blockId === row.lesson.id && item.teacher.id === teacherId);
-  const selected = rows?.find((row) => row.lesson.id === picked && !row.covering);
+  const selected = rows?.find((row) => row.lesson.id === picked && !row.locked);
   const error = directory.error ?? week.error ?? assigned.error;
   const reason = !valid ? "주말에는 수업이 없어요" : day && emptyReason(day);
 
@@ -71,7 +70,7 @@ export function Substitutions() {
       rows?.find(
         (row) =>
           row.lesson.id !== done.lesson.id &&
-          !row.covering &&
+          !row.locked &&
           !substitutionOf(row) &&
           !isPast(date, row.startsAt, now),
       )?.lesson.id ?? done.lesson.id,
@@ -128,7 +127,7 @@ export function Substitutions() {
                   <tbody>
                     {rows.map((row) => (
                       <LessonRow
-                        key={row.lesson.id}
+                        key={`${row.lesson.id}-${row.lesson.period}`}
                         row={row}
                         substitution={substitutionOf(row)}
                         past={isPast(date, row.startsAt, now)}
@@ -188,7 +187,7 @@ function LessonRow(props: {
   return (
     <tr data-selected={props.selected ? "" : undefined}>
       <th scope="row">
-        {row.covering ? (
+        {row.locked ? (
           <span className="t5Regular muted">{periodLabel(row.lesson)}</span>
         ) : (
           <button type="button" className={`t5Bold ${shared.pick}`} onClick={props.onPick}>
@@ -202,8 +201,8 @@ function LessonRow(props: {
       </td>
       <td className="t4Regular">{row.classes}</td>
       <td className="t4Regular">
-        {row.covering ? (
-          <span className="muted">다른 교사 대신 하는 수업</span>
+        {row.locked ? (
+          <span className="muted">{row.locked}</span>
         ) : substitution ? (
           substitution.substitute.name
         ) : past ? (

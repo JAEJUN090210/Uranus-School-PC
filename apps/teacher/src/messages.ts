@@ -21,6 +21,8 @@ const MESSAGES: Record<string, string> = {
   NOT_FOUND: "그사이 삭제된 자료예요. 목록을 다시 확인해 주세요.",
   FORBIDDEN: "학교 관리자만 할 수 있어요.",
   CHANGES_WILL_BE_CANCELLED: "시간표를 바꾸면 취소되는 대강, 교체, 보강이 있어요.",
+  CLASS_BUSY: "같은 시간에 수업이 있는 반이에요. 그 수업을 먼저 삭제해 주세요.",
+  ROOM_BUSY: "같은 시간에 다른 수업이 쓰는 교실이에요. 다른 교실을 골라 주세요.",
   ALREADY_SUBSTITUTED: "이미 대강을 배정한 수업이에요.",
   NOT_SWAPPABLE: "그사이 시간표가 바뀌어서 교체할 수 없어요. 다시 확인해 주세요.",
   SWAP_CLOSED: "이미 처리됐거나 기한이 지난 요청이에요.",

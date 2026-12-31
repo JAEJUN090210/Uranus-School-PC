@@ -4,6 +4,7 @@ import { Field, Portal, Select } from "@seed-design/react";
 export interface Option {
   value: string;
   label: string;
+  disabled?: boolean;
 }
 
 interface PickerProps {
@@ -32,7 +33,12 @@ export function Picker({ value, options, onValueChange, size, ...label }: Picker
             <Select.ScrollArea>
               <Select.Group>
                 {options.map((option) => (
-                  <Select.Item key={option.value} value={option.value} label={option.label}>
+                  <Select.Item
+                    key={option.value}
+                    value={option.value}
+                    label={option.label}
+                    disabled={option.disabled}
+                  >
                     <Select.ItemBody>
                       <Select.ItemLabel>{option.label}</Select.ItemLabel>
                     </Select.ItemBody>
