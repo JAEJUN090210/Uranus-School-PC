@@ -1,6 +1,8 @@
 import { ToastProvider } from "@uranus/shared/components/Toast";
 import { useState } from "react";
 import { Accounts } from "../accounts/Accounts";
+import { Closures } from "../changes/Closures";
+import { Makeups } from "../changes/Makeups";
 import { Substitutions } from "../changes/Substitutions";
 import { Swaps } from "../changes/SwapList";
 import { useAwaiting } from "../changes/swaps";
@@ -22,6 +24,8 @@ type Menu =
   | "mine"
   | "school"
   | "substitution"
+  | "makeup"
+  | "closure"
   | "swap"
   | "notice"
   | "timetable"
@@ -51,6 +55,8 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
     ...(directory?.teacherId ? [["mine", "내 시간표"] as [Menu, string]] : []),
     ["school", "학교 시간표"],
     ["substitution", "대강"],
+    ["makeup", "보강"],
+    ["closure", "수업 삭제"],
     ["swap", "수업 교체", awaiting, "답할 요청"],
     ["notice", "공지", unread, "읽지 않은 공지"],
     ["timetable", "시간표 편성"],
@@ -74,6 +80,8 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
             {menu === "mine" && <MyTimetable key={visit} start={week} />}
             {menu === "school" && <SchoolTimetable key={visit} start={week} />}
             {menu === "substitution" && <Substitutions />}
+            {menu === "makeup" && <Makeups />}
+            {menu === "closure" && <Closures />}
             {menu === "swap" && <Swaps />}
             {menu === "notice" && <Notices />}
             {menu === "masterData" && <MasterData start={start} />}

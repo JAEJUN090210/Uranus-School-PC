@@ -1,20 +1,19 @@
-import { ActionButton, Checkbox, Chip } from "@seed-design/react";
+import { ActionButton } from "@seed-design/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckField } from "@uranus/shared/components/CheckField";
 import { FormField } from "@uranus/shared/components/FormField";
 import { Notice as Alert } from "@uranus/shared/components/Notice";
 import { TextAreaField } from "@uranus/shared/components/TextAreaField";
 import { useToast } from "@uranus/shared/components/Toast";
-import type { Notice, Target } from "@uranus/shared/notices";
+import type { Notice } from "@uranus/shared/notices";
 import { type FormEvent, useState } from "react";
 import { request } from "../api";
+import { TargetChips } from "../components/TargetChips";
 import { useGuard, useUnsaved } from "../components/UnsavedGuard";
 import fields from "../masterData/LessonFields.module.css";
 import shared from "../masterData/RecordScreen.module.css";
 import { messageOf } from "../messages";
 import { useMe } from "../session";
-import { useDirectory } from "../viewing/data";
-import { isWholeGrade, toggleClass, toggleGrade } from "./data";
 import styles from "./Notices.module.css";
 
 const TITLE = 100;
@@ -138,45 +137,4 @@ export function NoticeForm(props: {
       </div>
     </form>
   );
-}
-
-/** 학년 전체나 반을 여러 개 고른다. */
-function TargetChips(props: { value: Target[]; onValueChange: (targets: Target[]) => void }) {
-  const { value, onValueChange } = props;
-  const classes = useDirectory().data?.classes ?? [];
-  const grades = [...new Set(classes.map((item) => item.grade))];
-  return grades.map((grade) => {
-    const members = classes.filter((item) => item.grade === grade);
-    const whole = isWholeGrade(value, grade);
-    return (
-      <div key={grade} className={fields.chips}>
-        <Chip.Toggle
-          size="small"
-          variant="solid"
-          checked={whole}
-          onCheckedChange={() => onValueChange(toggleGrade(value, grade))}
-        >
-          <Checkbox.HiddenInput />
-          <Chip.Label>{grade}학년 전체</Chip.Label>
-        </Chip.Toggle>
-        {members.map((item) => (
-          <Chip.Toggle
-            key={item.number}
-            size="small"
-            variant="outlineStrong"
-            checked={
-              whole ||
-              value.some((target) => target.grade === grade && target.number === item.number)
-            }
-            onCheckedChange={() => onValueChange(toggleClass(value, members, item))}
-          >
-            <Checkbox.HiddenInput />
-            <Chip.Label>
-              {grade}-{item.number}
-            </Chip.Label>
-          </Chip.Toggle>
-        ))}
-      </div>
-    );
-  });
 }

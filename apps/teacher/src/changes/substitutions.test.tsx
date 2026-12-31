@@ -216,8 +216,8 @@ test("교체로 옮겨 온 수업은 원래 날짜로 찾고, 대신 하는 수�
   });
   const away = lesson("c", 3, { movedTo: { date: "2027-03-10", period: 1 } });
   const rows = rowsOf({ ...monday(), lessons: [covering, moved], removed: [away] }, "이서연");
-  expect(rows.map(({ lesson: { id }, date, covering }) => [id, date, covering])).toEqual([
-    ["a", "2027-03-12", false],
-    ["b", MONDAY, true],
+  expect(rows.map(({ lesson: { id }, date, locked }) => [id, date, locked])).toEqual([
+    ["a", "2027-03-12", undefined],
+    ["b", MONDAY, "다른 교사 대신 하는 수업"],
   ]);
 });

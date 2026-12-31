@@ -84,3 +84,18 @@
 .side > span {
   display: block;
 }
+
+.range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--seed-dimension-x3);
+}
+
+/* 목록 끝의 취소 버튼. */
+.table th:last-child {
+  width: 96px;
+}
+
+.table td:last-child {
+  text-align: right;
+}
