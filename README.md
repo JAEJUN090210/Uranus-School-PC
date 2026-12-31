@@ -124,6 +124,13 @@ $env:URANUS_API_URL = "https://서버 주소"; pnpm --filter teacher tauri build
 
 - 임시 비밀번호는 발급할 때 한 번만 받을 수 있습니다. 엑셀로 발급한 결과 파일은 화면에 넘기지 않고, 저장이 끝날 때까지 Rust의 메모리에만 둡니다(`exchange_file`, `save_received`).
 
+## API 승인
+
+외부 개발자가 개발자 포털(`Uranus-School-Web`의 `apps/developer`)에서 만든 API 키의 신청을 학교 관리자가 승인합니다. 화면은 `apps/teacher/src/apiKeys`에 있고 웹의 교사 화면과 기능이 같습니다.
+
+- 신청한 적이 있는 키만 보입니다. 새 신청은 창으로 돌아올 때와 5분마다 확인하고 메뉴에 수를 적습니다.
+- 승인할 조회의 이름(`data.ts`의 `PERMISSIONS`)은 웹의 `packages/shared/src/apiKeys.ts`와 같게 유지합니다.
+
 ## 디자인
 
 - 부품은 `@seed-design/react`를 쓰고, 모양은 `packages/design`의 Turquoise 스타일을 씁니다.

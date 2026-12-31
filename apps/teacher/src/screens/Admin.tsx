@@ -1,6 +1,8 @@
 import { ToastProvider } from "@uranus/shared/components/Toast";
 import { useState } from "react";
 import { Accounts } from "../accounts/Accounts";
+import { ApiKeys } from "../apiKeys/ApiKeyList";
+import { usePendingKeys } from "../apiKeys/data";
 import { Closures } from "../changes/Closures";
 import { Makeups } from "../changes/Makeups";
 import { Substitutions } from "../changes/Substitutions";
@@ -31,6 +33,7 @@ type Menu =
   | "timetable"
   | "masterData"
   | "accounts"
+  | "api"
   | "settings";
 
 /** 학교 관리자 화면. 메뉴는 기능을 만들 때마다 추가한다. */
@@ -50,6 +53,7 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
   };
   const awaiting = useAwaiting();
   const unread = useUnreadNotices();
+  const pendingKeys = usePendingKeys();
   const menus: MenuItem<Menu>[] = [
     // 수업을 맡은 관리자는 교사 자료와 연결되어 있다.
     ...(directory?.teacherId ? [["mine", "내 시간표"] as [Menu, string]] : []),
@@ -62,6 +66,7 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
     ["timetable", "시간표 편성"],
     ["masterData", "기초 자료"],
     ["accounts", "교사 계정"],
+    ["api", "API 승인", pendingKeys, "승인할 신청"],
     ["settings", "학교 설정"],
   ];
   return (
@@ -89,6 +94,7 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
               <Timetables key={visit} onFix={() => open("masterData", "check")} />
             )}
             {menu === "accounts" && <Accounts />}
+            {menu === "api" && <ApiKeys />}
             {menu === "settings" && <SchoolSettings />}
           </Shell>
         </TermProvider>
