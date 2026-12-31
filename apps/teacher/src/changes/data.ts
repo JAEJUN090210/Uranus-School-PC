@@ -21,6 +21,19 @@ export interface Substitution {
   reason: string | null;
 }
 
+/** 정한 날짜의 빈 시간에 한 번 더 하는 수업. */
+export interface Makeup {
+  id: string;
+  date: string;
+  period: number;
+  length: number;
+  schoolClass: string;
+  lesson: string;
+  teacher: Person;
+  room: string | null;
+  reason: string | null;
+}
+
 /** 교체하기 전의 수업 하나. */
 export interface Side {
   teacher: Person;
