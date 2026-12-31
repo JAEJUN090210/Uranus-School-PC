@@ -163,11 +163,11 @@ test("컴퓨터를 켤 때 함께 시작할지 한 번만 묻는다", async () =
 
 test("받는 사람에 맞게 알림을 적는다", () => {
   expect(textOfNews(ASSIGNED, "lee")).toEqual({
-    title: "보강이 배정됐어요",
+    title: "대강이 배정됐어요",
     body: "3월 16일 화 3교시 1-2 국어 수업을 김민수 선생님이 대신 해요.",
   });
   expect(textOfNews(ASSIGNED, "kim")).toEqual({
-    title: "보강을 맡게 됐어요",
+    title: "대강을 맡게 됐어요",
     body: "3월 16일 화 3교시 1-2 국어 수업을 이서연 선생님 대신 해요.",
   });
   const changed = news("c", "SUBSTITUTION_CHANGED", {
@@ -175,17 +175,24 @@ test("받는 사람에 맞게 알림을 적는다", () => {
     substitute: PARK,
     former: KIM,
   });
-  expect(textOfNews(changed, "kim").title).toBe("맡은 보강이 없어졌어요");
-  expect(textOfNews(changed, "park").title).toBe("보강을 맡게 됐어요");
-  expect(textOfNews(changed, "lee").title).toBe("보강 선생님이 바뀌었어요");
+  expect(textOfNews(changed, "kim").title).toBe("맡은 대강이 없어졌어요");
+  expect(textOfNews(changed, "park").title).toBe("대강을 맡게 됐어요");
+  expect(textOfNews(changed, "lee").title).toBe("대강 선생님이 바뀌었어요");
   expect(textOfNews(REQUEST, "kim").body).toBe(
     "1-2 3월 16일 화 3교시 국어 (이서연) ↔ 3월 17일 수 1교시 수학 (김민수)",
   );
   expect(textOfNews(PUBLISHED).body).toBe("3월 15일부터 적용돼요.");
 
   const anonymous = { lesson: lesson({ teacher: null }), other: lesson({ teacher: null }) };
-  expect(textOfNews(news("s", "SUBSTITUTION_ASSIGNED", anonymous)).body).toBe(
-    "3월 16일 화 3교시 국어 수업은 다른 선생님이 해요.",
+  expect(
+    textOfNews(news("s", "SUBSTITUTION_ASSIGNED", anonymous)),
+    "학생에게는 교체라고만",
+  ).toEqual({
+    title: "수업이 교체됐어요",
+    body: "3월 16일 화 3교시 국어 수업이에요.",
+  });
+  expect(textOfNews(news("s", "SUBSTITUTION_CANCELLED", anonymous)).title).toBe(
+    "수업 교체가 취소됐어요",
   );
   expect(textOfNews(news("s", "SWAP_APPLIED", anonymous)).body).toBe(
     "3월 16일 화 3교시 국어 ↔ 3월 16일 화 3교시 국어",

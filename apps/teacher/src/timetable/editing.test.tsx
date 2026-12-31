@@ -272,7 +272,7 @@ test("적용 시작일을 정해 공개하면 고칠 수 없고 복사해서 고
   expect(await screen.findByRole("heading", { name: "1차 초안 수정본" })).toBeTruthy();
 });
 
-test("공개하면 취소되는 보강과 교체를 보여주고, 다시 눌러야 공개한다", async () => {
+test("공개하면 취소되는 대강과 교체를 보여주고, 다시 눌러야 공개한다", async () => {
   const sent: unknown[] = [];
   const side = (name: string, date: string) => ({
     teacher: { id: name, name },
@@ -322,7 +322,7 @@ test("공개하면 취소되는 보강과 교체를 보여주고, 다시 눌러�
   const dialog = within(await screen.findByRole("dialog"));
   fireEvent.change(dialog.getByLabelText("적용 시작일"), { target: { value: "2027-03-02" } });
   await user.click(dialog.getByRole("button", { name: "공개하기" }));
-  expect(await dialog.findByText("보강과 교체 2건이 함께 취소돼요.")).toBeTruthy();
+  expect(await dialog.findByText("대강과 교체 2건이 함께 취소돼요.")).toBeTruthy();
   expect(dialog.getByText(/3월 8일 월 1교시 1-1 국어 \(이서연 → 김민수\)/)).toBeTruthy();
   expect(dialog.getByText(/박지훈\) ↔ 3월 10일 수 1교시 과학 \(최유진\)/)).toBeTruthy();
 

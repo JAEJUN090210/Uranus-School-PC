@@ -81,13 +81,13 @@ export function Substitutions() {
     <>
       <header className={master.header}>
         <div className={master.title}>
-          <h1 className="screenTitle">보강</h1>
+          <h1 className="screenTitle">대강</h1>
         </div>
       </header>
       <div className={master.content}>
         <div className={shared.layout}>
           <div className={styles.lists}>
-            <section className={shared.card} aria-label="보강할 수업">
+            <section className={shared.card} aria-label="대강할 수업">
               <div className={styles.query}>
                 <FormField
                   label="날짜"
@@ -118,7 +118,7 @@ export function Substitutions() {
                 <table className={shared.table}>
                   <thead>
                     <tr>
-                      {["교시", "수업", "학급", "보강 교사"].map((header) => (
+                      {["교시", "수업", "학급", "대강 교사"].map((header) => (
                         <th key={header} scope="col" className="t3Medium">
                           {header}
                         </th>
@@ -147,7 +147,7 @@ export function Substitutions() {
               }
             />
           </div>
-          <section className={shared.card} aria-label="보강 배정">
+          <section className={shared.card} aria-label="대강 배정">
             {selected && teacher && assigned.data ? (
               <AssignForm
                 key={`${date}|${selected.lesson.id}|${substitutionOf(selected)?.id}`}
@@ -164,7 +164,7 @@ export function Substitutions() {
               />
             ) : (
               <>
-                <h2 className="t6Bold">보강 배정</h2>
+                <h2 className="t6Bold">대강 배정</h2>
                 <p className="t4Regular muted">
                   왼쪽에서 수업을 고르면 대신할 교사를 정할 수 있어요.
                 </p>
@@ -260,7 +260,7 @@ function AssignForm(props: {
     mutationFn: () => request<null>("DELETE", `/admin/substitutions/${substitution?.id}`),
     onSuccess: async () => {
       await queries.invalidateQueries();
-      toast("보강을 취소했어요");
+      toast("대강을 취소했어요");
     },
   });
   const change = (part: Partial<typeof draft>) => {
@@ -279,7 +279,7 @@ function AssignForm(props: {
 
   return (
     <form className={shared.form} onSubmit={submit} noValidate>
-      <h2 className="t6Bold">{substitution ? "보강 바꾸기" : "보강 배정"}</h2>
+      <h2 className="t6Bold">{substitution ? "대강 바꾸기" : "대강 배정"}</h2>
       <dl className={`t4Regular ${styles.details}`}>
         <dt>수업</dt>
         <dd>
@@ -293,7 +293,7 @@ function AssignForm(props: {
         <dd>{teacher.name}</dd>
         {past && (
           <>
-            <dt>보강 교사</dt>
+            <dt>대강 교사</dt>
             <dd>{substitution?.substitute.name ?? "없음"}</dd>
           </>
         )}
@@ -303,7 +303,7 @@ function AssignForm(props: {
       ) : (
         <>
           <SelectField
-            label="보강 교사"
+            label="대강 교사"
             value={draft.substituteId}
             options={draft.substituteId ? options : [NONE, ...options]}
             onValueChange={(substituteId) => change({ substituteId })}
@@ -315,7 +315,7 @@ function AssignForm(props: {
             onValueChange={(reason) => change({ reason })}
             description="쓰지 않아도 돼요. 관리자와 두 교사에게만 보여요."
           />
-          {missing && <Notice tone="critical">보강할 교사를 골라 주세요.</Notice>}
+          {missing && <Notice tone="critical">대강할 교사를 골라 주세요.</Notice>}
           {saving.error ? <Notice tone="critical">{assignError(saving.error)}</Notice> : null}
           <div className={shared.actions}>
             {substitution && (
@@ -325,7 +325,7 @@ function AssignForm(props: {
                 size="large"
                 onClick={() => setCancelling(true)}
               >
-                보강 취소
+                대강 취소
               </ActionButton>
             )}
             <ActionButton
@@ -342,8 +342,8 @@ function AssignForm(props: {
       )}
       {cancelling && substitution && (
         <ConfirmDialog
-          title="보강을 취소할까요?"
-          confirm="보강 취소하기"
+          title="대강을 취소할까요?"
+          confirm="대강 취소하기"
           cancel="그대로 두기"
           pending={deleting.isPending}
           onConfirm={() => deleting.mutate()}
@@ -380,23 +380,23 @@ const cancelError = (error: unknown, teacher: string) => {
     : messageOf(error);
 };
 
-/** 오늘부터 4주 동안의 보강. 누르면 그 수업을 연다. */
+/** 오늘부터 4주 동안의 대강. 누르면 그 수업을 연다. */
 function Upcoming(props: {
   items: Substitution[] | undefined;
   onPick: (item: Substitution) => void;
 }) {
   const { items } = props;
   return (
-    <section className={shared.card} aria-label="앞으로의 보강">
-      <h2 className="t6Bold">앞으로의 보강</h2>
+    <section className={shared.card} aria-label="앞으로의 대강">
+      <h2 className="t6Bold">앞으로의 대강</h2>
       {items?.length === 0 && (
-        <p className="t4Regular muted">오늘부터 4주 안에 배정한 보강이 없어요.</p>
+        <p className="t4Regular muted">오늘부터 4주 안에 배정한 대강이 없어요.</p>
       )}
       {items && items.length > 0 && (
         <table className={shared.table}>
           <thead>
             <tr>
-              {["언제", "수업", "빠지는 교사", "보강 교사"].map((header) => (
+              {["언제", "수업", "빠지는 교사", "대강 교사"].map((header) => (
                 <th key={header} scope="col" className="t3Medium">
                   {header}
                 </th>

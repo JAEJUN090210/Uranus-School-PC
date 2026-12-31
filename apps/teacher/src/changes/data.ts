@@ -42,15 +42,15 @@ const useList = (path: string) => {
   });
 };
 
-/** 학교의 보강. 기간을 정하지 않으면 오늘부터 4주이다. */
+/** 학교의 대강. 기간을 정하지 않으면 오늘부터 4주이다. */
 export const useSubstitutions = (date?: string) =>
   useList(`/admin/substitutions${date ? `?from=${date}&to=${date}` : ""}`);
 
-/** 로그인한 교사가 빠지거나 대신하는 그 주의 보강. */
+/** 로그인한 교사가 빠지거나 대신하는 그 주의 대강. */
 export const useMySubstitutions = (monday: string) =>
   useList(`/teacher/substitutions?from=${monday}&to=${moveWeek(monday, 1)}`);
 
-/** 보강을 배정할 수 있는 그 날의 수업. */
+/** 대강을 배정할 수 있는 그 날의 수업. */
 export interface Row {
   lesson: Lesson;
   /** 서버가 수업을 찾을 때 쓰는, 주간 시간표대로라면 하는 날. */
