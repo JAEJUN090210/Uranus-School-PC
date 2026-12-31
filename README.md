@@ -45,17 +45,35 @@ pnpm test
 cargo test --workspace
 ```
 
-## 설치 파일 만들기
+## 배포
 
-서버 주소가 앱 안에 들어가므로 `URANUS_API_URL`을 반드시 정해야 합니다. 이 컴퓨터가 아닌 서버는 `https://`만 쓸 수 있습니다.
+버전 태그를 올리면 GitHub Actions(`release.yml`)가 두 앱의 설치 파일을 만들어 GitHub Release의 초안에 올립니다. 초안을 확인하고 게시하면 그때부터 사람들이 받을 수 있고, 이미 설치한 앱도 업데이트합니다.
+
+1. `Cargo.toml`의 `version`을 올려 `main`에 병합합니다. 태그와 다르면 빌드가 멈춥니다.
+2. `main`에서 태그를 올립니다.
+
+   ```powershell
+   git tag v0.1.0; git push origin v0.1.0
+   ```
+
+3. GitHub의 Releases에서 초안을 확인하고 게시합니다.
+
+- 서버 주소는 앱 안에 들어가며 `release.yml`의 `URANUS_API_URL`로 정합니다. 이 컴퓨터가 아닌 서버는 `https://`만 쓸 수 있습니다.
+- 유료 코드 서명을 하지 않아 처음 설치할 때 Windows의 경고가 나올 수 있습니다.
+
+### 자동 업데이트
+
+- 앱을 켤 때와 6시간마다 Release의 `teacher.json`이나 `student.json`을 읽고, 새 버전이 있으면 업데이트할지 묻습니다(`UpdatePrompt`). 개발용 앱은 확인하지 않습니다.
+- 우리 키로 서명한 설치 파일만 설치합니다. 공개 키는 두 앱의 `tauri.conf.json`에 있고, 비공개 키와 비밀번호는 저장소의 비밀 값 `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`에 있습니다.
+- 비공개 키를 잃어버리면 이미 설치한 앱을 더는 업데이트할 수 없습니다. 저장소 밖의 안전한 곳에도 보관합니다.
+
+### 이 컴퓨터에서 만들기
 
 ```powershell
 $env:URANUS_API_URL = "https://서버 주소"; pnpm --filter teacher tauri build
 ```
 
-학생용은 `teacher` 대신 `student`를 씁니다.
-
-설치 파일은 `target/release/bundle/nsis`에 만들어집니다.
+학생용은 `teacher` 대신 `student`를 씁니다. 설치 파일은 `target/release/bundle/nsis`에 만들어집니다.
 
 ## 로그인 정보
 

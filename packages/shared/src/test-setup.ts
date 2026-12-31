@@ -11,6 +11,9 @@ globalThis.ResizeObserver ??= class {
 vi.mock("./desktop", () => ({
   setResident: vi.fn(),
   setUnsaved: vi.fn(),
+  hasUnsaved: vi.fn(() => false),
+  checkUpdate: vi.fn(async () => null),
+  installUpdate: vi.fn(async () => {}),
   quit: vi.fn(),
   notify: vi.fn(),
   autostart: vi.fn(async () => undefined),

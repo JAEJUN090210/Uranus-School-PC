@@ -1,8 +1,9 @@
-//! 두 앱이 함께 쓰는 창, 트레이, 알림, 자동 실행.
+//! 두 앱이 함께 쓰는 창, 트레이, 알림, 자동 실행, 업데이트.
 //!
 //! 알림을 받을 수 있는 동안에는 창을 닫아도 트레이에 남는다. 로그인 화면처럼 알림이 없는 동안 닫으면 끝난다.
 
 pub mod commands;
+pub mod update;
 
 use std::sync::Mutex;
 use tauri::menu::{Menu, MenuItem};
@@ -39,7 +40,9 @@ pub fn builder() -> Builder<Wry> {
             Some(vec![HIDDEN]),
         ))
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(State::default())
+        .manage(update::Found::default())
         .on_window_event(on_window_event)
 }
 

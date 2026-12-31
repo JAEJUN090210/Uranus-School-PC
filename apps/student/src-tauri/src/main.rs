@@ -3,7 +3,7 @@
 use serde_json::Value;
 use tauri::{Manager, State};
 use uranus_client::{Error, StudentClient};
-use uranus_desktop::commands;
+use uranus_desktop::{commands, update};
 
 /// 학교 코드로 조회한다. 학생은 로그인하지 않으므로 보내는 정보는 이것뿐이다.
 #[tauri::command]
@@ -37,7 +37,9 @@ fn main() {
             commands::set_unsaved,
             commands::quit,
             commands::notify,
-            commands::autostart
+            commands::autostart,
+            update::check_update,
+            update::install_update
         ])
         .run(tauri::generate_context!())
         .expect("앱을 시작하지 못했습니다");
