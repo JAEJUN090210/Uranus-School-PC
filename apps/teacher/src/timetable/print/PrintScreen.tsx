@@ -143,7 +143,12 @@ export function PrintScreen(props: {
                 />
               )}
               <p className="t3Regular muted">
-                {single && "A4 가로 한 장에 하나씩 인쇄해요. "}
+                {single && (
+                  <>
+                    A4 가로 한 장에 하나씩 인쇄해요.
+                    <br />
+                  </>
+                )}
                 PDF로 저장하려면 인쇄 창에서 프린터를 PDF로 바꿔 주세요.
               </p>
               <div className={shared.actions}>

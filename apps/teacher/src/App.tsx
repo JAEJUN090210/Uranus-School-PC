@@ -101,7 +101,7 @@ export function App() {
     case "login":
       return <Login notice={view.notice} onLogin={proceed} />;
     case "changePassword":
-      return <ChangePassword onChanged={proceed} onExpired={fail} onLogout={leave} />;
+      return <ChangePassword onChanged={proceed} onExpired={fail} />;
     case "home":
       return (
         <SessionProvider me={view.me} onExpired={fail}>

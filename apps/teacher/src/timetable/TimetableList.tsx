@@ -20,7 +20,9 @@ export function TimetableList(props: {
         {running && <GenerationProgress timetable={running} />}
         {timetables.data?.length === 0 && (
           <p className={`t5Regular ${shared.empty}`}>
-            아직 시간표가 없어요. 오른쪽에서 편성을 시작해 주세요.
+            아직 시간표가 없어요.
+            <br />
+            오른쪽에서 편성을 시작해 주세요.
           </p>
         )}
         {timetables.data && timetables.data.length > 0 && (

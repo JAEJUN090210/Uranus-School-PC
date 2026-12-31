@@ -38,8 +38,9 @@ export function PasswordDialog(props: {
             <Dialog.Header>
               <Dialog.Title>{props.name} 선생님께 전해 주세요</Dialog.Title>
               <Dialog.Description>
-                이 창을 닫으면 임시 비밀번호를 다시 볼 수 없어요. 처음 로그인할 때 새 비밀번호로
-                바꿔요.
+                이 창을 닫으면 임시 비밀번호를 다시 볼 수 없어요.
+                <br />
+                처음 로그인할 때 새 비밀번호로 바꿔요.
               </Dialog.Description>
             </Dialog.Header>
             <Dialog.Body>

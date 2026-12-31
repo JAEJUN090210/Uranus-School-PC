@@ -127,7 +127,13 @@ export function Terms() {
         }),
       })}
       remove={(term) => remove(PATH, term.id)}
-      empty="아직 학기가 없어요. 오른쪽에서 첫 학기를 추가해 주세요."
+      empty={
+        <>
+          아직 개설된 학기가 없어요.
+          <br />
+          오른쪽에서 첫 학기를 추가해 주세요.
+        </>
+      }
     />
   );
 }

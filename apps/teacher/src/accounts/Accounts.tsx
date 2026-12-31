@@ -202,8 +202,9 @@ function IssueForm({ row, onIssued }: { row: Row; onIssued: (issued: Issued) => 
         }
       />
       <p className="t3Regular muted">
-        발급하면 임시 비밀번호를 한 번만 보여 드려요. 선생님이 처음 로그인할 때 새 비밀번호로
-        바꿔요.
+        발급하면 임시 비밀번호를 한 번만 보여 드려요.
+        <br />
+        선생님이 처음 로그인할 때 새 비밀번호로 바꿔요.
       </p>
       <div className={shared.actions}>
         <ActionButton

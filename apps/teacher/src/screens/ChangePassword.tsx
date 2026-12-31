@@ -9,7 +9,6 @@ import { isSessionExpired, messageOf } from "../messages";
 interface Props {
   onChanged: (session: Session) => void;
   onExpired: (reason: unknown) => void;
-  onLogout: () => void;
 }
 
 /** 서버와 같은 조건을 먼저 확인해 바로 알려준다. */
@@ -20,7 +19,7 @@ export const isStrong = (password: string) =>
   /[^\p{L}\p{N}\s]/u.test(password);
 
 /** 임시 비밀번호로 로그인하면 다른 화면보다 먼저 나온다. */
-export function ChangePassword({ onChanged, onExpired, onLogout }: Props) {
+export function ChangePassword({ onChanged, onExpired }: Props) {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [again, setAgain] = useState("");
@@ -83,9 +82,6 @@ export function ChangePassword({ onChanged, onExpired, onLogout }: Props) {
       />
       <ActionButton type="submit" variant="brandSolid" size="large" loading={pending}>
         비밀번호 바꾸기
-      </ActionButton>
-      <ActionButton type="button" variant="ghost" size="medium" onClick={onLogout}>
-        로그아웃
       </ActionButton>
     </Entrance>
   );

@@ -52,7 +52,6 @@ export function Login({ notice, onLogin }: Props) {
       {error && <Notice tone="critical">{error}</Notice>}
       <FormField
         label="학교 코드"
-        description="한 번 로그인하면 이 컴퓨터에 저장돼요."
         error={missing(code, "학교 코드를 입력해 주세요.")}
         value={code}
         onValueChange={(value) => setCode(value.toUpperCase())}
