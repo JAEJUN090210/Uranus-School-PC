@@ -42,7 +42,7 @@ export interface News {
     lesson: NewsLesson | null;
     other: NewsLesson | null;
     substitute: Person | null;
-    /** 바뀌기 전의 보강 교사. */
+    /** 바뀌기 전의 대강 교사. */
     former: Person | null;
     effectiveFrom: string | null;
     noticeId: string | null;
@@ -93,25 +93,27 @@ export function textOfNews(
 
   const forStudent = !lesson.teacher;
   const what = `${placeOf(lesson)} ${forStudent ? "" : `${lesson.classes.join(", ")} `}${lesson.name}`;
-  if (kind === "SUBSTITUTION_CANCELLED") {
-    return { title: "보강이 취소됐어요", body: `${what} 수업은 원래대로 해요.` };
-  }
+  // 학생에게는 대강도 교체라고만 알린다.
   if (forStudent) {
-    return kind === "SUBSTITUTION_CHANGED"
-      ? { title: "보강 선생님이 바뀌었어요", body: `${what} 수업이에요.` }
-      : { title: "보강 수업이 있어요", body: `${what} 수업은 다른 선생님이 해요.` };
+    return {
+      title: kind === "SUBSTITUTION_CANCELLED" ? "수업 교체가 취소됐어요" : "수업이 교체됐어요",
+      body: `${what} 수업이에요.`,
+    };
+  }
+  if (kind === "SUBSTITUTION_CANCELLED") {
+    return { title: "대강이 취소됐어요", body: `${what} 수업은 원래대로 해요.` };
   }
   if (substitute?.id === teacherId) {
     return {
-      title: "보강을 맡게 됐어요",
+      title: "대강을 맡게 됐어요",
       body: `${what} 수업을 ${lesson.teacher?.name} 선생님 대신 해요.`,
     };
   }
   if (former && former.id === teacherId) {
-    return { title: "맡은 보강이 없어졌어요", body: `${what} 수업은 다른 선생님이 해요.` };
+    return { title: "맡은 대강이 없어졌어요", body: `${what} 수업은 다른 선생님이 해요.` };
   }
   return {
-    title: former ? "보강 선생님이 바뀌었어요" : "보강이 배정됐어요",
+    title: former ? "대강 선생님이 바뀌었어요" : "대강이 배정됐어요",
     body: `${what} 수업을 ${substitute?.name} 선생님이 대신 해요.`,
   };
 }

@@ -50,7 +50,7 @@ export function Admin({ onLogout }: { onLogout: () => void }) {
     // 수업을 맡은 관리자는 교사 자료와 연결되어 있다.
     ...(directory?.teacherId ? [["mine", "내 시간표"] as [Menu, string]] : []),
     ["school", "학교 시간표"],
-    ["substitution", "보강"],
+    ["substitution", "대강"],
     ["swap", "수업 교체", awaiting, "답할 요청"],
     ["notice", "공지", unread, "읽지 않은 공지"],
     ["timetable", "시간표 편성"],

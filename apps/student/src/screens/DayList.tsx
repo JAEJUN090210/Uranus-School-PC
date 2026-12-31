@@ -24,7 +24,7 @@ export function DayList({ week, now }: { week: Week; now: Date }) {
     week.days[0];
   if (!day) return null;
   const reason = emptyReason(day);
-  const vacant = vacancies(day, "class");
+  const vacant = vacancies(day, "student");
   // 이어서 하는 수업은 첫 교시에 한 번만 적는다.
   const rows = day.periods.flatMap((times, index) => {
     const period = index + 1;
@@ -66,8 +66,8 @@ export function DayList({ week, now }: { week: Week; now: Date }) {
       ) : (
         <ol className={styles.list}>
           {rows.map(({ period, length, lesson, time }) => {
-            const text = lesson && textOf(lesson, "class");
-            const change = lesson && changeOf(day, lesson, "class");
+            const text = lesson && textOf(lesson, "student");
+            const change = lesson && changeOf(day, lesson, "student");
             const gone = vacant.find((item) => covers(item.lesson, period));
             return (
               <li key={period} data-changed={change ? "" : undefined}>
@@ -85,9 +85,6 @@ export function DayList({ week, now }: { week: Week; now: Date }) {
                         {change && <ChangeBadge label={change.label} />}
                       </span>
                       <span className="t4Regular">{text.lines.join(" · ")}</span>
-                      {change?.note && (
-                        <span className={`t3Bold ${styles.note}`}>{change.note}</span>
-                      )}
                     </>
                   ) : (
                     <>

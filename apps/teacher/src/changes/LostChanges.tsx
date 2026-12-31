@@ -18,12 +18,12 @@ export function LostChanges({ items }: { items: Lost[] }) {
   if (items.length === 0) return null;
   return (
     <div className={styles.lost}>
-      <Notice tone="warning">{`보강과 교체 ${items.length}건이 함께 취소돼요.`}</Notice>
+      <Notice tone="warning">{`대강과 교체 ${items.length}건이 함께 취소돼요.`}</Notice>
       <ul className="t4Regular">
         {items.map(({ substitution, swap }) =>
           substitution ? (
             <li key={substitution.id}>
-              보강 · {placeOf(substitution)} {substitution.classes.join(", ")} {substitution.lesson}{" "}
+              대강 · {placeOf(substitution)} {substitution.classes.join(", ")} {substitution.lesson}{" "}
               ({substitution.teacher.name} → {substitution.substitute.name})
             </li>
           ) : swap ? (
