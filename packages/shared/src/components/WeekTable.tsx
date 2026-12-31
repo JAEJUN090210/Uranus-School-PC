@@ -105,7 +105,7 @@ export function WeekTable(props: {
             ...vacant.map(({ lesson, title, note }) => {
               return (
                 <div
-                  key={`${day.date}-${lesson.id}-gone`}
+                  key={`${day.date}-${lesson.period}-${lesson.id}-gone`}
                   className={`${styles.cell} ${own.cell} ${own.gone}`}
                   style={{
                     gridColumn: index + 2,
@@ -124,7 +124,7 @@ export function WeekTable(props: {
               const mark = props.markOf?.(day, lesson);
               return (
                 <article
-                  key={`${day.date}-${lesson.id}-${lesson.movedFrom?.date ?? ""}`}
+                  key={`${day.date}-${lesson.period}-${lesson.id}`}
                   className={`${styles.cell} ${own.cell}`}
                   data-target={mark?.tone}
                   // 고르는 화면에서는 고를 수 있는지가 먼저이므로 표시만 붙인다.

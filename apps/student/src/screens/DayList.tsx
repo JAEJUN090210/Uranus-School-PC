@@ -24,7 +24,8 @@ export function DayList({ week, now }: { week: Week; now: Date }) {
     week.days.find((item) => item.date === today) ??
     week.days[0];
   if (!day) return null;
-  const reason = emptyReason(day) ?? closedDay(day, "student");
+  const reason = emptyReason(day);
+  const empty = reason ? `${reason}.` : closedDay(day, "student");
   const vacant = vacancies(day, "student");
   // 이어서 하는 수업은 첫 교시에 한 번만 적는다.
   const rows = day.periods.flatMap((times, index) => {
@@ -62,8 +63,8 @@ export function DayList({ week, now }: { week: Week; now: Date }) {
           ))}
         </ChipTabs.List>
       </ChipTabs.Root>
-      {reason ? (
-        <p className={`t5Regular muted ${styles.empty}`}>{reason}.</p>
+      {empty ? (
+        <p className={`t5Regular muted ${styles.empty}`}>{empty}</p>
       ) : (
         <ol className={styles.list}>
           {rows.map(({ period, length, lesson, time }) => {

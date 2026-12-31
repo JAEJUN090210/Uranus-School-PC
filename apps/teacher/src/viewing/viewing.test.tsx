@@ -377,6 +377,17 @@ test("보강과 삭제한 수업을 표시하고, 학생에게는 자세히 적�
   });
   const hidden = day("2027-03-08", { removed: [{ ...closed, closure: { reason: null } }] });
   expect(vacancies(hidden, "student")[0]).toMatchObject({ title: "수업 없음", note: "" });
+  const long = day("2027-03-08", {
+    lessons: [lesson({ period: 2, makeup: true })],
+    removed: [{ ...closed, period: 1, length: 3 }],
+  });
+  expect(
+    vacancies(long, "class").map((item) => [item.lesson.period, item.lesson.length]),
+    "보강이 들어온 교시만 빠진다",
+  ).toEqual([
+    [1, 1],
+    [3, 1],
+  ]);
   expect(closedDay(today, "class"), "보강이 있는 날").toBeUndefined();
   expect(closedDay(hidden, "student")).toBe("수업 없음");
 });

@@ -178,10 +178,22 @@ export function closedDay(day: Day, view: View): string | undefined {
   return closed ? closedText(removed) : undefined;
 }
 
+/** 하지 않는 수업의 교시 가운데 다른 수업이 들어오지 않아 비어 있는 부분. */
+function freeParts(lesson: Lesson, lessons: Lesson[]): Lesson[] {
+  const parts: Lesson[] = [];
+  for (let period = lesson.period; period < lesson.period + lesson.length; period++) {
+    if (lessons.some((other) => covers(other, period))) continue;
+    const last = parts.at(-1);
+    if (last && last.period + last.length === period) last.length += 1;
+    else parts.push({ ...lesson, period, length: 1 });
+  }
+  return parts;
+}
+
 /** 하지 않게 되어 비어 있는 자리. 그 자리에 다른 수업이 있으면 빠진다. */
 export function vacancies(day: Day, view: View): { lesson: Lesson; title: string; note: string }[] {
   return (day.removed ?? [])
-    .filter((lesson) => !day.lessons.some((other) => overlaps(other, lesson)))
+    .flatMap((lesson) => freeParts(lesson, day.lessons))
     .map((lesson) => {
       // 학생에게는 무엇이 왜 없어졌는지 적지 않는다.
       if (lesson.closure && view === "student") return { lesson, title: NO_LESSON, note: "" };
