@@ -352,7 +352,7 @@ const undoError = (error: unknown) =>
     ? "원래 시간에 새로 맡은 수업이 있어서 되돌릴 수 없어요."
     : messageOf(error);
 
-function NoteDialog(props: {
+export function NoteDialog(props: {
   title: string;
   text: string;
   confirm: string;

@@ -1,0 +1,48 @@
+/* 여러 줄이 될 수 있는 칸. */
+.table td.long {
+  padding-top: var(--seed-dimension-x2);
+  padding-bottom: var(--seed-dimension-x2);
+}
+
+.stopped {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x2);
+  white-space: pre-line;
+}
+
+.purpose {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  color: var(--seed-color-fg-brand);
+  overflow-wrap: anywhere;
+}
+
+.views {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x2);
+}
+
+.views h3 {
+  margin: 0;
+}
+
+.views ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x3);
+  margin: 0;
+  padding: var(--seed-dimension-x4);
+  border-radius: var(--seed-radius-r3);
+  background: var(--seed-color-bg-layer-basement);
+  list-style: none;
+}
+
+.views li {
+  display: flex;
+  flex-direction: column;
+}
