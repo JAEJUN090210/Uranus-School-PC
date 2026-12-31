@@ -63,7 +63,7 @@ export type View = "class" | "teacher" | "room" | "student";
 /** 이 컴퓨터의 날짜를 2027-03-08 형식으로 적는다. */
 export const dateOf = (date: Date) => date.toLocaleDateString("sv-SE");
 
-const addDays = (date: string, days: number) => {
+export const addDays = (date: string, days: number) => {
   const [year = 0, month = 1, day = 1] = date.split("-").map(Number);
   return dateOf(new Date(year, month - 1, day + days));
 };

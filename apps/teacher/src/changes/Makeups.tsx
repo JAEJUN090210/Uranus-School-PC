@@ -6,10 +6,10 @@ import { Notice } from "@uranus/shared/components/Notice";
 import { SelectField } from "@uranus/shared/components/SelectField";
 import { useToast } from "@uranus/shared/components/Toast";
 import { useNow } from "@uranus/shared/useNow";
-import { covers, currentMonday, dateOf } from "@uranus/shared/week";
+import { covers, currentMonday, dateOf, longestPeriods } from "@uranus/shared/week";
 import { type FormEvent, useState } from "react";
 import { request } from "../api";
-import { useUnsaved } from "../components/UnsavedGuard";
+import { useGuard, useUnsaved } from "../components/UnsavedGuard";
 import { useSubjects } from "../masterData/data";
 import master from "../masterData/MasterData.module.css";
 import shared from "../masterData/RecordScreen.module.css";
@@ -99,79 +99,106 @@ interface Draft {
   reason: string;
 }
 
-function MakeupForm() {
+/** 교사가 자신이 할 보강을 신청할 때 정해져 있는 것. */
+interface Asking {
+  teacherId: string;
+  date: string;
+  period: number;
+  onChange: (at: { date: string; schoolClass: string }) => void;
+  onSent: () => void;
+  onCancel: () => void;
+}
+
+/** 관리자가 보강을 넣는다. asking이 있으면 교사가 자신의 보강을 신청한다. */
+export function MakeupForm({ asking }: { asking?: Asking }) {
   const now = useNow();
   const toast = useToast();
   const queries = useQueryClient();
   const directory = useDirectory();
-  const subjects = useSubjects();
+  const { leave } = useGuard();
+  const allSubjects = useSubjects(!asking).data;
+  const subjects = asking ? directory.data?.subjects : allSubjects;
   const [initial, setInitial] = useState<Draft>(() => ({
-    date: dateOf(new Date()),
+    date: asking?.date ?? dateOf(new Date()),
     schoolClass: "",
-    teacherId: "",
+    teacherId: asking?.teacherId ?? "",
     subjectId: "",
     roomId: "",
-    range: NO_RANGE,
+    range: asking ? { first: asking.period, last: asking.period } : NO_RANGE,
     reason: "",
   }));
   const [draft, setDraft] = useState(initial);
-  const [missing, setMissing] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   useUnsaved(JSON.stringify(draft) !== JSON.stringify(initial));
 
   const { date, range } = draft;
   const [grade, number] = draft.schoolClass.split("-");
   const valid = date !== "" && !isWeekend(date);
-  const periods = usePeriods(date);
+  const termPeriods = usePeriods(date, !asking);
   // 반, 교사, 교실이 모두 비어 있는 교시만 고를 수 있게 한다.
   const day = valid ? date : undefined;
-  const classLessons = useLessonsOn(day, number && `grade=${grade}&number=${number}`);
-  const teacherLessons = useLessonsOn(day, draft.teacherId && `teacherId=${draft.teacherId}`);
-  const roomLessons = useLessonsOn(day, draft.roomId && `roomId=${draft.roomId}`);
+  const classLessons = useWeekOf(day, number && `grade=${grade}&number=${number}`).lessons;
+  const teacher = useWeekOf(day, draft.teacherId && `teacherId=${draft.teacherId}`);
+  const roomLessons = useWeekOf(day, draft.roomId && `roomId=${draft.roomId}`).lessons;
+  // 학기의 교시는 관리자만 읽을 수 있어서, 교사는 시간표에서 가장 늦게 끝나는 날의 교시를 쓴다.
+  const periods = asking ? teacher.periods : termPeriods;
   const problemOf = (period: number) => {
     const taken = (lessons: typeof classLessons) =>
       lessons.some((lesson) => covers(lesson, period));
     if (isPast(date, periods[period - 1]?.startsAt.slice(0, 5) ?? "", now)) return "지난 시간";
     if (taken(classLessons)) return "반 수업";
-    if (taken(teacherLessons)) return "교사 수업";
+    if (taken(teacher.lessons)) return "교사 수업";
     if (taken(roomLessons)) return "교실 사용";
     return undefined;
   };
 
   const saving = useMutation({
     mutationFn: () =>
-      request<Makeup>("POST", "/admin/makeups", {
+      request<unknown>("POST", asking ? "/teacher/requests/makeup" : "/admin/makeups", {
         date,
-        period: range.first,
-        length: range.last - range.first + 1,
+        ...lengthOf(range),
         grade: Number(grade),
         number: Number(number),
         subjectId: draft.subjectId,
-        teacherId: draft.teacherId,
+        ...(asking ? {} : { teacherId: draft.teacherId }),
         roomId: draft.roomId || null,
         reason: draft.reason,
       }),
-    onSuccess: async (saved) => {
+    onSuccess: async () => {
+      if (asking) {
+        asking.onSent();
+        await queries.invalidateQueries();
+        toast("보강을 신청했어요. 관리자가 승인하면 시간표에 반영돼요");
+        return;
+      }
       // 같은 반이나 교사의 보강을 이어서 넣기 쉽게 나머지는 그대로 둔다.
       const next = { ...draft, range: NO_RANGE };
       setInitial(next);
       setDraft(next);
+      setSubmitted(false);
       await queries.invalidateQueries();
-      toast(`${placeOf(saved)} 보강을 넣었어요`);
+      toast(`${placeOf({ date, ...lengthOf(range) })} 보강을 넣었어요`);
     },
   });
   const change = (part: Partial<Draft>) => {
     saving.reset();
-    setMissing(false);
-    // 비어 있는 시간이 달라지므로 교시는 다시 고른다.
-    const moved =
-      "date" in part || "schoolClass" in part || "teacherId" in part || "roomId" in part;
-    setDraft((current) => ({ ...current, ...(moved ? { range: NO_RANGE } : {}), ...part }));
+    const next = { ...draft, ...part };
+    setDraft(next);
+    asking?.onChange(next);
   };
-  const ready = valid && draft.schoolClass && draft.teacherId && draft.subjectId && range.first;
+  // 날짜나 반을 바꾸면 골라 둔 교시에 다른 수업이 있을 수 있다.
+  const clash =
+    range.first > 0 &&
+    Array.from({ length: lengthOf(range).length }, (_, index) => range.first + index).some(
+      problemOf,
+    );
+  const missing =
+    !valid || !draft.schoolClass || !draft.teacherId || !draft.subjectId || !range.first;
+  const noReason = asking !== undefined && !draft.reason.trim();
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setMissing(!ready);
-    if (ready && !saving.isPending) saving.mutate();
+    setSubmitted(true);
+    if (!missing && !clash && !noReason && !saving.isPending) saving.mutate();
   };
   const pickable = (value: string, label: string, items: { id: string; name: string }[]) => [
     ...(value ? [] : [{ value: "", label }]),
@@ -184,7 +211,7 @@ function MakeupForm() {
 
   return (
     <form className={shared.form} onSubmit={submit} noValidate>
-      <h2 className="t6Bold">보강 넣기</h2>
+      <h2 className="t6Bold">{asking ? "보강 신청" : "보강 넣기"}</h2>
       <FormField
         label="날짜"
         type="date"
@@ -199,16 +226,18 @@ function MakeupForm() {
           options={pickable(draft.schoolClass, "골라 주세요", classes)}
           onValueChange={(schoolClass) => change({ schoolClass })}
         />
-        <SelectField
-          label="교사"
-          value={draft.teacherId}
-          options={pickable(draft.teacherId, "골라 주세요", directory.data?.teachers ?? [])}
-          onValueChange={(teacherId) => change({ teacherId })}
-        />
+        {!asking && (
+          <SelectField
+            label="교사"
+            value={draft.teacherId}
+            options={pickable(draft.teacherId, "골라 주세요", directory.data?.teachers ?? [])}
+            onValueChange={(teacherId) => change({ teacherId })}
+          />
+        )}
         <SelectField
           label="과목"
           value={draft.subjectId}
-          options={pickable(draft.subjectId, "골라 주세요", subjects.data ?? [])}
+          options={pickable(draft.subjectId, "골라 주세요", subjects ?? [])}
           onValueChange={(subjectId) => change({ subjectId })}
         />
         <SelectField
@@ -232,24 +261,53 @@ function MakeupForm() {
         maxLength={200}
         value={draft.reason}
         onValueChange={(reason) => change({ reason })}
-        description="쓰지 않아도 돼요. 관리자와 그 교사에게만 보여요."
+        description={
+          asking ? "관리자에게만 보여요." : "쓰지 않아도 돼요. 관리자와 그 교사에게만 보여요."
+        }
+        error={submitted && noReason ? "사유를 써 주세요." : undefined}
       />
-      {missing && <Notice tone="critical">날짜, 학급, 교사, 과목, 교시를 골라 주세요.</Notice>}
+      {clash ? (
+        <Notice tone="critical">고른 교시에 다른 수업이 있어요.</Notice>
+      ) : (
+        submitted &&
+        missing && (
+          <Notice tone="critical">
+            {asking
+              ? "날짜, 학급, 과목, 교시를 골라 주세요."
+              : "날짜, 학급, 교사, 과목, 교시를 골라 주세요."}
+          </Notice>
+        )
+      )}
       {saving.error ? <Notice tone="critical">{messageOf(saving.error)}</Notice> : null}
       <div className={shared.actions}>
+        {asking && (
+          <ActionButton
+            type="button"
+            variant="neutralWeak"
+            size="large"
+            onClick={() => leave(asking.onCancel)}
+          >
+            그만두기
+          </ActionButton>
+        )}
         <ActionButton type="submit" variant="brandSolid" size="large" loading={saving.isPending}>
-          보강 넣기
+          {asking ? "신청하기" : "보강 넣기"}
         </ActionButton>
       </div>
     </form>
   );
 }
 
-/** 그 날의 수업. query는 누구의 수업인지이고, 아직 고르지 않았으면 비어 있다. */
-function useLessonsOn(date: string | undefined, query: string | undefined) {
+const lengthOf = ({ first, last }: Range) => ({ period: first, length: last - first + 1 });
+
+/** 그 날의 수업과 그 주의 교시. query는 누구의 것인지이고, 아직 고르지 않았으면 비어 있다. */
+function useWeekOf(date: string | undefined, query: string | undefined) {
   const monday = date ? currentMonday(new Date(`${date}T00:00`)) : "";
-  const week = useWeek(date && query ? query : undefined, monday);
-  return week.data?.days.find((day) => day.date === date)?.lessons ?? [];
+  const week = useWeek(date && query ? query : undefined, monday).data;
+  return {
+    lessons: week?.days.find((day) => day.date === date)?.lessons ?? [],
+    periods: week ? longestPeriods(week) : [],
+  };
 }
 
 function CancelDialog({ makeup, onClose }: { makeup: Makeup; onClose: () => void }) {

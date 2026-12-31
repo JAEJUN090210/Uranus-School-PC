@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { Person } from "@uranus/shared/news";
 import type { Target } from "@uranus/shared/notices";
-import { type Day, dateOf, type Lesson, moveWeek, textOf } from "@uranus/shared/week";
+import { addDays, type Day, dateOf, type Lesson, moveWeek, textOf } from "@uranus/shared/week";
 import { request } from "../api";
 import { type Schedule, useSchedule, useTerms } from "../masterData/data";
 import { useSession } from "../session";
@@ -81,9 +81,9 @@ const upcoming = (kind: string) => {
 export const useMakeups = () => useList<Makeup>(upcoming("makeups"));
 export const useClosures = () => useList<Closure>(upcoming("closures"));
 
-/** 그 날이 들어 있는 학기의 교시. */
-export function usePeriods(date: string): Schedule["periods"] {
-  const term = useTerms().data?.find((item) => item.startsOn <= date && date <= item.endsOn);
+/** 그 날이 들어 있는 학기의 교시. 관리자만 불러올 수 있다. */
+export function usePeriods(date: string, enabled = true): Schedule["periods"] {
+  const term = useTerms(enabled).data?.find((item) => item.startsOn <= date && date <= item.endsOn);
   return useSchedule(term?.id).data?.periods ?? [];
 }
 
@@ -91,7 +91,11 @@ export const isWeekend = (date: string) => [0, 6].includes(new Date(`${date}T00:
 
 /** 로그인한 교사가 빠지거나 대신하는 그 주의 대강. */
 export const useMySubstitutions = (monday: string) =>
-  useList<Substitution>(`/teacher/substitutions?from=${monday}&to=${moveWeek(monday, 1)}`);
+  useList<Substitution>(`/teacher/substitutions?from=${monday}&to=${addDays(monday, 4)}`);
+
+/** 로그인한 교사가 그 주에 하는 보강. */
+export const useMyMakeups = (monday: string) =>
+  useList<Makeup>(`/teacher/makeups?from=${monday}&to=${addDays(monday, 4)}`);
 
 /** 대강을 배정할 수 있는 그 날의 수업. */
 export interface Row {

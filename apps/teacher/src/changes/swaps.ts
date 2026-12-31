@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { request } from "../api";
 import { useSession } from "../session";
-import { useDirectory } from "../viewing/data";
 import type { Person, Side } from "./data";
 
 /** 오늘부터 이만큼 안의 수업만 교체할 수 있다. */
@@ -61,36 +60,25 @@ export const PROBLEMS: Record<Problem, string> = {
 export const isPending = (swap: Pick<Swap, "status">) =>
   swap.status === "PEER_PENDING" || swap.status === "ADMIN_PENDING";
 
-/** 새 요청이 왔는지 창으로 돌아올 때와 5분마다 확인한다. */
-function useList(path: string, enabled: boolean) {
-  const { reconnect } = useSession();
+/** 새 요청이 왔는지 창으로 돌아올 때와 5분마다 확인한다. admin이면 관리자만 불러온다. */
+export function useList<T>(path: string, whose: "mine" | "admin") {
+  const { me, reconnect } = useSession();
   return useQuery({
     queryKey: [path],
-    queryFn: () => request<Swap[]>("GET", path),
-    enabled: enabled && reconnect === undefined,
+    queryFn: () => request<T[]>("GET", path),
+    enabled: reconnect === undefined && (whose === "mine" || me.role === "SCHOOL_ADMIN"),
     refetchInterval: 5 * 60 * 1000,
     refetchOnWindowFocus: "always",
   });
 }
 
 /** 내가 요청했거나 받은 교체. */
-export const useMySwaps = () => useList("/teacher/swaps", true);
+export const useMySwaps = () => useList<Swap>("/teacher/swaps", "mine");
 
-/** 학교의 모든 교체. 관리자만 볼 수 있다. */
-export const useAllSwaps = () => useList("/admin/swaps", useSession().me.role === "SCHOOL_ADMIN");
+/** 학교의 모든 교체. */
+export const useAllSwaps = () => useList<Swap>("/admin/swaps", "admin");
 
 export const useOptions = (blockId: string, date: string) => {
   const path = `/teacher/swaps/options?blockId=${blockId}&date=${date}`;
   return useQuery({ queryKey: [path], queryFn: () => request<Option[]>("GET", path) });
 };
-
-/** 내가 답해야 하는 요청의 수. 관리자는 승인할 요청도 센다. */
-export function useAwaiting(): number {
-  const teacherId = useDirectory().data?.teacherId;
-  const mine = useMySwaps().data ?? [];
-  const all = useAllSwaps().data ?? [];
-  return (
-    mine.filter((swap) => swap.status === "PEER_PENDING" && swap.peer.teacher.id === teacherId)
-      .length + all.filter((swap) => swap.status === "ADMIN_PENDING").length
-  );
-}

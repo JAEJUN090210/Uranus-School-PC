@@ -43,6 +43,8 @@ export function WeekTable(props: {
   view: View;
   now: Date;
   markOf?: (day: Day, lesson: Lesson) => Mark | undefined;
+  /** 수업이 없는 칸에 더할 표시. 이것이 있으면 그 날 수업이 모두 끝난 뒤의 교시도 칸으로 그린다. */
+  emptyMarkOf?: (day: Day, period: number, startsAt: string) => Mark | undefined;
 }) {
   const { week, view, now } = props;
   const periods = longestPeriods(week);
@@ -92,16 +94,31 @@ export function WeekTable(props: {
           const vacant = vacancies(day, view);
           const filled = [...day.lessons, ...vacant.map(({ lesson }) => lesson)];
           return [
-            ...day.periods
+            ...(props.emptyMarkOf ? periods : day.periods)
               .map((_, order) => order + 1)
               .filter((period) => !filled.some((lesson) => covers(lesson, period)))
-              .map((period) => (
-                <div
-                  key={`${day.date}-${period}`}
-                  className={`${styles.empty} ${own.cell}`}
-                  style={{ gridColumn: index + 2, gridRow: period + 1 }}
-                />
-              )),
+              .map((period) => {
+                const mark = props.emptyMarkOf?.(day, period, periods[period - 1]?.startsAt ?? "");
+                return (
+                  <div
+                    key={`${day.date}-${period}`}
+                    className={`${styles.empty} ${own.cell}`}
+                    style={{ gridColumn: index + 2, gridRow: period + 1 }}
+                  >
+                    {mark?.onPick && (
+                      <button
+                        type="button"
+                        className={own.pick}
+                        aria-label={`${DAYS[index]}요일 ${period}교시 ${mark.action}`}
+                        onClick={mark.onPick}
+                      />
+                    )}
+                    {mark?.note && (
+                      <span className={`t2Bold muted ${own.waiting}`}>{mark.note}</span>
+                    )}
+                  </div>
+                );
+              }),
             ...vacant.map(({ lesson, title, note }) => {
               return (
                 <div
